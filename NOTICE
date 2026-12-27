@@ -1,0 +1,4 @@
+The files in runtime/ are an unmodified copy of the browser runtime from
+https://github.com/cognizant-ai-labs/agentic-web (skills/agentify-website/runtime),
+licensed under the Apache License 2.0 (see runtime/LICENSE.txt).
+All other files in this repository are licensed under the MIT License (see LICENSE).
