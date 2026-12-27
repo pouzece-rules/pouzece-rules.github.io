@@ -31,7 +31,8 @@ Live site: https://pouzece-rules.github.io/
   do not hold. Each gap names its topic and, where the note says what the terms say
   instead, quotes it. An answer that says the terms give no figure, such as no number of
   delivery attempts, is marked `not_stated`, and `tools/verify.py` searches the whole
-  document for that figure, in digits or in words, and fails if it finds one.
+  document for that figure, in digits, in words or as an ordinal ("after the second attempt"),
+  and fails if it finds one.
 
 ### The agent network
 
@@ -62,7 +63,7 @@ since both return only the public terms the page shows:
 
 ## Linked site
 
-[Pouzece Desk](https://github.com/DmitruNS/pouzece-desk), the cash-on-delivery cost
+[Pouzece Desk](https://github.com/pouzece-desk/pouzece-desk.github.io), the cash-on-delivery cost
 calculator for the same carriers, calls this network as a partner when its visitor asks
 what a carrier's terms say.
 
