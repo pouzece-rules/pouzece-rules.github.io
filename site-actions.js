@@ -46,7 +46,7 @@ class SiteActions {
   static showAction() {
     return {
       name: "show_rule_on_page",
-      description: "Open one carrier's rule on this page, in the table and in the one-topic view, replacing the rule open before, and scroll it into view. Call it only when the visitor asks to see it on the page. Returns the same rule as website_get_carrier_rules.",
+      description: "Open one carrier's rule on this page, in the table and in the one-topic view, replacing the rule open before, and scroll it into view. Call it only when the visitor asks for the exact wording or to see the rule on the page. Returns the same rule as website_get_carrier_rules.",
       effect: "write",
       inputSchema: SHOW_INPUT,
       execute: SiteActions.show,

@@ -6,7 +6,8 @@ paid out, delivery attempts, storage, refused parcels and who pays the return, i
 before paying, compensation with and without declared value, complaint deadlines, banned
 contents, and weight and size limits.
 
-Every answer comes with the exact wording of the carrier's document and a link to it. Where
+Every rule comes with the exact wording of the carrier's document and a link to it. The
+assistant types no quote: it gives the rule's link, which opens that wording on the page. Where
 a carrier's terms say nothing on a topic, the site says "Not published in the general terms"
 and what is missing. That is a finding in itself: none of the five carriers publishes a
 deadline for paying out the cash it collects.

@@ -406,21 +406,35 @@ test("every Pošta topic also quotes the universal-service terms for the ordinar
 // The desk (pouzece-desk) sells Pošta's ordinary COD parcel up to its max_kg; the rules must give the
 // same weight limit for it, from the same sentence of the same document, and name the 10 kg border.
 // The desk checkout is read from POUZECE_DESK_DIR, or from a sibling folder named pouzece-desk.
-test("the COD parcel weight limit in the rules is the desk's max_kg, with the 10 kg universal-service border", async (t) => {
-  const deskDir = process.env.POUZECE_DESK_DIR
-    ? new URL(`file://${process.env.POUZECE_DESK_DIR.replace(/\/?$/, "/")}`)
-    : new URL("../../pouzece-desk/", import.meta.url);
-  let desk;
+const DESK_DIR = process.env.POUZECE_DESK_DIR
+  ? new URL(`file://${process.env.POUZECE_DESK_DIR.replace(/\/?$/, "/")}`)
+  : new URL("../../pouzece-desk/", import.meta.url);
+
+/**
+ * Whether the desk checkout is there. Named on purpose (CI sets POUZECE_DESK_DIR), a missing
+ * desk is a failure, not a skip.
+ *
+ * :param t: The test context, to skip with.
+ * :return: True when the desk can be read.
+ */
+async function deskPresent(t) {
   try {
-    desk = JSON.parse(await readFile(new URL("data/carriers.json", deskDir), "utf8"));
+    await readFile(new URL("data/carriers.json", DESK_DIR), "utf8");
+    return true;
   } catch (error) {
-    // Named on purpose (CI sets it): a missing desk there is a failure, not a skip.
     if (process.env.POUZECE_DESK_DIR) {
-      throw new Error(`POUZECE_DESK_DIR is set, but ${deskDir.pathname}data/carriers.json cannot be read: ${error.message}`);
+      throw new Error(`POUZECE_DESK_DIR is set, but ${DESK_DIR.pathname}data/carriers.json cannot be read: ${error.message}`);
     }
-    t.skip(`no desk checkout at ${deskDir.pathname}; set POUZECE_DESK_DIR to run this check`);
+    t.skip(`no desk checkout at ${DESK_DIR.pathname}; set POUZECE_DESK_DIR to run this check`);
+    return false;
+  }
+}
+
+test("the COD parcel weight limit in the rules is the desk's max_kg, with the 10 kg universal-service border", async (t) => {
+  if (!await deskPresent(t)) {
     return;
   }
+  const desk = JSON.parse(await readFile(new URL("data/carriers.json", DESK_DIR), "utf8"));
   const parcel = desk.carriers.find((c) => c.id === "post_express").services.find((s) => s.id === "standard_parcel_cod");
   const deskSource = desk.sources[parcel.max_kg_source];
   const rule = jsonCarrier("post_express").rules.max_dimensions_weight;
@@ -432,4 +446,26 @@ test("the COD parcel weight limit in the rules is the desk's max_kg, with the 10
   const same = (rule.extra_quotes || []).find((extra) => extra.quote === parcel.max_kg_quote);
   assert.ok(same, `rules do not quote the desk's sentence ${parcel.max_kg_quote}`);
   assert.equal(RULES.sources[same.source || rule.source].url, deskSource.url, "the limit is quoted from another document than the desk's");
+});
+
+// The desk shows these rules word for word in its carrier-terms card (js/terms-panel.js), read
+// from this site's data/rules.json: every carrier and topic must be found there, with each quote
+// exactly as this file keeps it, and the desk's topic list must be this site's.
+test("the desk's carrier-terms card finds every rule here, with its quotes as written", async (t) => {
+  if (!await deskPresent(t)) {
+    return;
+  }
+  const { CarrierTerms, TERMS_TOPICS } = await import(new URL("js/terms-panel.js", DESK_DIR).href);
+  assert.deepEqual([...TERMS_TOPICS], Object.keys(RULES.topics));
+  for (const carrier of RULES.carriers) {
+    for (const topic of Object.keys(RULES.topics)) {
+      const found = CarrierTerms.find(RULES, carrier.id, topic);
+      assert.ok(found, `the desk's card finds nothing for ${carrier.id}/${topic}`);
+      const entry = carrier.rules[topic] || jsonGap(carrier.id, topic);
+      const expected = [entry.quote, ...(entry.extra_quotes || []).map((extra) => extra.quote)].filter(Boolean);
+      assert.deepEqual(found.quotes.map((item) => item.quote), expected, `${carrier.id}/${topic}: the card's quotes differ from rules.json`);
+      assert.equal(found.published, Boolean(carrier.rules[topic]));
+      assert.ok(found.quotes.every((item) => item.source && item.source.url), `${carrier.id}/${topic}: a quote has no document`);
+    }
+  }
 });
