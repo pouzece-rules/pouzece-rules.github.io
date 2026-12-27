@@ -499,7 +499,8 @@ test("the desk's carrier-terms card draws every quote here exactly as written", 
   const own = globalThis.document;
   globalThis.document = StubDocument.fromHtml(await readFile(new URL("index.html", DESK_DIR), "utf8"));
   try {
-    const terms = new CarrierTerms({ fetch: async () => ({ ok: true, status: 200, json: async () => RULES }) });
+    // The visitor allows the contact; the desk's own tests check the card asks first.
+    const terms = new CarrierTerms({ fetch: async () => ({ ok: true, status: 200, json: async () => RULES }), ask: async () => "allow" });
     let drawn = 0;
     for (const carrier of RULES.carriers) {
       for (const topic of Object.keys(RULES.topics)) {
