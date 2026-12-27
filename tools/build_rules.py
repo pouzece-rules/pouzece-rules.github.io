@@ -101,21 +101,27 @@ def cut(src, start, end):
         sys.exit(f"[{src}] quote length {len(q)} out of 10..300: {q!r}")
     return q
 
-def R(src, art, answer, short, start, end, value=None, unit=None, extra=()):
+def R(src, art, answer, short, start, end, value=None, unit=None, extra=(), not_stated=False):
     """One published rule: its English answer, its short answer for the page, and its quotes,
-    each cut verbatim from the source's text layer between a start and an end anchor."""
+    each cut verbatim from the source's text layer between a start and an end anchor.
+    not_stated marks an answer that says the terms give no figure for the topic; verify.py then
+    searches the whole document for one."""
     r = dict(answer_en=answer, short_en=short, value=value, unit=unit, quote=cut(src, start, end), source=src, article=art)
     if extra:
         r["extra_quotes"] = [dict(quote=cut(src, s, e), article=a) for a, s, e in extra]
+    if not_stated:
+        r["not_stated"] = True
     return r
 
-def G(src, topic, text_en, start=None, end=None):
+def G(src, topic, text_en, start=None, end=None, not_stated=False):
     """One topic the terms do not cover: what is missing and, when the note says what the
-    terms do say instead, the quote that shows it."""
+    terms do say instead, the quote that shows it. not_stated as in R()."""
     g = dict(topic=topic, text_en=text_en)
     if start:
         g["quote"] = cut(src, start, end)
         g["source"] = src
+    if not_stated:
+        g["not_stated"] = True
     return g
 
 def items(art, anchors):
@@ -136,9 +142,9 @@ P = "posta_ou_izvan_upu"
 carriers.append(dict(id="post_express", name="Post Express (Pošta Srbije d.o.o.)", source_main=P, rules={
     "cod_payout_deadline": None,
     "delivery_attempts": R(P, "Član 8",
-        "The terms set no number of delivery attempts. The recipient may ask the destination post office, in writing or orally, for a repeat delivery; the postage set in the price list for it is paid when the parcel is handed over.",
+        "The number of attempts is not stated in the general terms (an undated copy in the RATEL register). The recipient may ask the destination post office, in writing or orally, for a repeat delivery; the postage set in the price list for it is paid when the parcel is handed over.",
         "Repeat delivery on the recipient's request",
-        "Поновну доставу поштанске пошиљке", "плаћа се приликом уручења пошиљке."),
+        "Поновну доставу поштанске пошиљке", "плаћа се приликом уручења пошиљке.", not_stated=True),
     "storage_period": R(P, "Član 35",
         "Post Express items are held at the post office for 5 working days, counted from the day after the arrival notice is left. In a parcel locker an item waits 2 working days, then goes to the delivering post office, where it is held until the end of the post office period.",
         "5 working days, 2 in a parcel locker",
@@ -252,8 +258,8 @@ carriers.append(dict(id="d_express", name="D Express (Daily Express d.o.o.)", so
 }, gaps=[
     G(D, "cod_payout_deadline", "No deadline for paying the collected COD amount to the sender (the terms only say it is paid to the sender's current account or forwarded by money transfer).",
       "koji D Express isplaćuje pošiljaocu", "novčanom doznakom"),
-    G(D, "delivery_attempts", "No number of delivery attempts stated (the terms mention 'failed delivery attempts' without a count).",
-      "Nakon neuspelih pokušaja uručenja", "Nakon neuspelih pokušaja uručenja i1i preusmeravanja"),
+    G(D, "delivery_attempts", "The number of attempts is not stated in the general terms (August 2026); they mention failed delivery attempts without a count.",
+      "Nakon neuspelih pokušaja uručenja", "Nakon neuspelih pokušaja uručenja i1i preusmeravanja", not_stated=True),
 ]))
 
 # ---------------- City Express ----------------
@@ -261,10 +267,10 @@ C = "cityexpress_ou"
 carriers.append(dict(id="city_express", name="City Express d.o.o.", source_main=C, rules={
     "cod_payout_deadline": None,
     "delivery_attempts": R(C, "Raspolaganje pošiljkom",
-        "No general number of attempts is given. The terms say the parcel goes back to the sender right after the first delivery attempt (unless agreed otherwise with the sender) when the recipient refuses it, is unknown, the address is incomplete or wrong, the recipient moved or died, or refuses to pay the COD amount or delivery.",
+        "No general number of attempts is stated in the general terms (May 2026). They say the parcel goes back to the sender right after the first delivery attempt (unless agreed otherwise with the sender) when the recipient refuses it, is unknown, the address is incomplete or wrong, the recipient moved or died, or refuses to pay the COD amount or delivery.",
         "Listed cases go back after the first attempt",
         "Pošiljka se vraća pošiljaocu odmah nakon prvog pokušaja dostave", "dogovoreno sa pošiljaocem)",
-        extra=[("Raspolaganje pošiljkom", "1) primalac odbio prijem pošiljke;", "iznos otkupnine ili dostave.")]),
+        extra=[("Raspolaganje pošiljkom", "1) primalac odbio prijem pošiljke;", "iznos otkupnine ili dostave.")], not_stated=True),
     "storage_period": R(C, "Raspolaganje pošiljkom",
         "If the recipient is not at home, a notice is left and the parcel is held for the next 2 days (the terms say days, not working days). If the recipient comes in that time, it is handed over without a storage fee; if not, it is returned to the sender.",
         "2 days",
@@ -368,7 +374,7 @@ carriers.append(dict(id="aks", name="AKS Express Kurir d.o.o.", source_main=A, r
 }, gaps=[
     G(A, "cod_payout_deadline", "No deadline for paying the collected COD amount (the terms only say it is paid to the sender's current account).",
       "koji iznos poštanski operator", "pošiljaocu na tekući račun."),
-    G(A, "delivery_attempts", "No number of delivery attempts stated."),
+    G(A, "delivery_attempts", "The number of attempts is not stated in the general terms (July 2026).", not_stated=True),
 ]))
 
 # ---------------- BEX ----------------
@@ -423,8 +429,8 @@ carriers.append(dict(id="bex", name="BEX Express (Bexexpress d.o.o.)", source_ma
 }, gaps=[
     G(B, "cod_payout_deadline", "No deadline for paying the collected COD amount (the terms only say Bexexpress pays it to the sender's current account).",
       "pošiljalac i koji Bexexpress", "pošiljaocu na tekući račun."),
-    G(B, "delivery_attempts", "No number of delivery attempts stated (SMS/Viber notice after a failed attempt, without a count).",
-      "U slučaju neuspele dostave registrovane poštanske pošiljke", "Viber poruku primaocu"),
+    G(B, "delivery_attempts", "The number of attempts is not stated in the general terms (November 2025); an SMS or Viber notice follows a failed attempt, without a count.",
+      "U slučaju neuspele dostave registrovane poštanske pošiljke", "Viber poruku primaocu", not_stated=True),
 ]))
 
 def sha(p):

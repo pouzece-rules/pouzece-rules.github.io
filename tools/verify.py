@@ -8,6 +8,11 @@ source; also lists every other source that contains it. Checks value presence, q
 every number in a rule's answer_en and short_en (and in a gap's text) appears in that rule's (or gap's) own quotes
 or value, read as OCR writes it (8Ocm, 31,5, 1,65, 100.000). Each gap names a topic whose rule is null, and each
 null rule has exactly one gap.
+An answer or gap that says the terms give no figure ("not stated", "no number") must carry not_stated, and
+then the whole document is searched for that figure: for delivery attempts, a count written in digits or in
+words (jedan, dva, tri, jednom, dvaput, više puta, and the Cyrillic forms) next to pokušaj / покушај. A hit
+fails the check, so the claim of absence rests on the document, not on the wording.
+--selftest runs that search on planted sentences and exits.
 Needs pdftotext (poppler-utils). Exit code 1 on any failure."""
 import argparse, glob, hashlib, html, http.cookiejar, json, os, re, ssl, subprocess, sys, tempfile, urllib.parse, urllib.request
 
@@ -15,7 +20,42 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 _args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 _args.add_argument("rules", nargs="?", default=os.path.join(HERE, "..", "data", "rules.json"), help="rules.json to check")
 _args.add_argument("--sources", help="folder with local copies of the documents instead of downloading them")
+_args.add_argument("--selftest", action="store_true", help="check the absence search on planted sentences and exit")
 ARGS = _args.parse_args()
+
+# Words that say an answer gives no figure for its topic.
+NEGATIVE = re.compile(r"(?i)\bnot stated\b|\bno (?:general )?number\b|\bset no\b|\bis not given\b|\bnone given\b")
+# For each topic that may be claimed absent: the word the figure would stand next to, and the figure.
+COUNT_WORDS = (r"jedan|jedna|jednom|dva|dve|dvaput|dva puta|tri|triput|tri puta|četiri|cetiri|pet|"
+               r"više puta|vise puta|nekoliko puta|"
+               r"један|једна|једном|два|две|двапут|три|трипут|четири|пет|више пута|неколико пута")
+ABSENCE = {
+    "delivery_attempts": (re.compile(r"(?i)poku[šs]a\w*|покуша\w*"),
+                          re.compile(r"(?i)(?<![\w.])(?:\d+|" + COUNT_WORDS + r")(?![\w]|\.\d)")),
+}
+# Section numbers such as "13.3" are not counts, so a number joined to another by a dot is skipped.
+WINDOW = 40
+
+def absence_hits(text, topic):
+    """Places in a document's text where a figure for the topic stands within WINDOW characters
+    of its word, such as "dva pokušaja" or "3 покушаја"."""
+    word, figure = ABSENCE[topic]
+    hits = []
+    for m in word.finditer(text):
+        around = text[max(0, m.start() - WINDOW):m.end() + WINDOW]
+        if figure.search(around):
+            hits.append(around)
+    return hits
+
+if ARGS.selftest:
+    planted = ["Uručenje se pokušava dva puta.", "Kurir pokušava dostavu dva puta.", "Nakon 3 pokušaja pošiljka se vraća.", "Достављач више пута покушава уручење.",
+               "Pošiljka se uručuje u najviše tri pokušaja.", "После два покушаја уручења пошиљка се враћа."]
+    clean = ["Nakon neuspelih pokušaja uručenja pošiljka se vraća.", "U slučaju neuspele dostave šalje se poruka.",
+             "o prispeću i pokušaju dostave pošiljke. 13.3 Neisporučive pošiljke"]
+    bad = [t for t in planted if not absence_hits(t, "delivery_attempts")] + [t for t in clean if absence_hits(t, "delivery_attempts")]
+    print("selftest:", "PASS" if not bad else f"FAIL {bad}")
+    sys.exit(1 if bad else 0)
+
 d = json.load(open(ARGS.rules, encoding="utf-8"))
 
 def collapse(s):
@@ -122,6 +162,31 @@ def quote_numbers(text):
                 pass
     return found
 
+def check_absence(label, claim, topic, src):
+    """A claim that the terms give no figure: it must say so with not_stated, and the document
+    must hold no such figure."""
+    said = [t for t in claim["texts"] if t and NEGATIVE.search(t)]
+    if said and not claim["not_stated"]:
+        fails.append(f"{label}: says the terms give no figure but has no not_stated")
+    if not claim["not_stated"]:
+        return
+    if topic not in ABSENCE:
+        fails.append(f"{label}: not_stated, but there is no absence search for {topic}")
+        return
+    if src not in texts:
+        fails.append(f"{label}: not_stated, but source {src} was not read")
+        return
+    places = len(ABSENCE[topic][0].findall(texts[src]))
+    notes.append(f"{label}: absence search read {places} place(s) with the topic's word in {src}")
+    if not places:
+        fails.append(f"{label}: not_stated, but {src} never uses the topic's word, so the search proves nothing")
+    for hit in absence_hits(texts[src], topic):
+        fails.append(f"{label}: not_stated, but the document has a figure: {hit!r}")
+
+def date_quote(src):
+    """The source's own date line, which backs a date named in a not_stated claim."""
+    return (d["sources"].get(src) or {}).get("doc_date_quote") or ""
+
 def check_numbers(label, texts, quotes, value=None):
     backed = set()
     for q in quotes:
@@ -151,7 +216,9 @@ for c in d["carriers"]:
             if g.get("source") != c["source_main"]:
                 fails.append(f"{lab}: quote source is not the carrier's terms")
             check(g["quote"], g["source"], lab)
-        check_numbers(lab, [("text_en", g.get("text_en"))], [g.get("quote", "")])
+        check_absence(lab, {"texts": [g.get("text_en")], "not_stated": g.get("not_stated", False)}, g.get("topic"), c["source_main"])
+        check_numbers(lab, [("text_en", g.get("text_en"))],
+                      [g.get("quote", "")] + ([date_quote(c["source_main"])] if g.get("not_stated") else []))
     if sorted(gap_topics) != nulls:
         fails.append(f"{c['id']}: null topics {nulls} but gaps for {sorted(map(str, gap_topics))}")
     for t, r in c["rules"].items():
@@ -165,8 +232,10 @@ for c in d["carriers"]:
             fails.append(f"{lab}: no short_en or answer_en")
         for i, e in enumerate(r.get("extra_quotes", [])):
             check(e["quote"], r["source"], f"{lab}.extra{i+1}")
+        check_absence(lab, {"texts": [r.get("answer_en"), r.get("short_en")], "not_stated": r.get("not_stated", False)}, t, r["source"])
         check_numbers(lab, [("answer_en", r.get("answer_en")), ("short_en", r.get("short_en"))],
-                      [r["quote"]] + [e["quote"] for e in r.get("extra_quotes", [])], r.get("value"))
+                      [r["quote"]] + [e["quote"] for e in r.get("extra_quotes", [])] + ([date_quote(r["source"])] if r.get("not_stated") else []),
+                      r.get("value"))
 
 print(f"quotes checked: {checked}")
 print(f"sources: {len(d['sources'])}, carriers: {len(d['carriers'])}, "

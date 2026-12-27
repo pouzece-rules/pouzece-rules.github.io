@@ -29,7 +29,9 @@ Live site: https://pouzece-rules.github.io/
   and verbatim quotes with their article and source document; every fact in the answers
   comes from those quotes, and `tools/verify.py` fails on any number in them that the quotes
   do not hold. Each gap names its topic and, where the note says what the terms say
-  instead, quotes it.
+  instead, quotes it. An answer that says the terms give no figure, such as no number of
+  delivery attempts, is marked `not_stated`, and `tools/verify.py` searches the whole
+  document for that figure, in digits or in words, and fails if it finds one.
 
 ### The agent network
 
@@ -57,6 +59,29 @@ since both return only the public terms the page shows:
 
 `show_rule_on_page` stays on this site's own page. This network calls no partner site
 (`allowed_peers` is empty, `peer_policy.mode` is `closed`).
+
+## Linked site
+
+[Pouzece Desk](https://github.com/DmitruNS/pouzece-desk), the cash-on-delivery cost
+calculator for the same carriers, calls this network as a partner when its visitor asks
+what a carrier's terms say.
+
+- The desk's visitor first sees a consent card with the label "Pouzece Rules", this site's
+  host and the first 140 characters of the request. **Always allow** skips the card for
+  every partner on this host until the desk's page is reloaded.
+- The request is a short question. The desk's assistant is told never to put names,
+  emails, phone numbers or booking codes in it; the runtime does not filter it, so the
+  visitor checks it on the card.
+- This network then runs in the desk's browser, on the desk visitor's key, with the two
+  reads above and nothing else. A call costs more tokens than the card's estimate, since
+  this site's assistant also reads and answers.
+- To try both sites on one machine, serve them under different host names, so the key
+  cookie of one does not reach the other, and point the desk at
+  `http://localhost:8482/carrier_rules`:
+
+      node skills/agentify-website/scripts/serve_site.mjs /path/to/pouzece-desk --port 8480 --open-as 127.0.0.1
+      node skills/agentify-website/scripts/serve_site.mjs /path/to/pouzece-rules --port 8482 --open-as localhost
+      node skills/agentify-website/scripts/check_partner.mjs http://localhost:8482/carrier_rules --origin http://127.0.0.1:8480
 
 ## Build
 
@@ -90,6 +115,7 @@ the terms leave out):
 
     python3 tools/verify.py                      # downloads every source again from its URL
     python3 tools/verify.py --sources DIR        # or reads local copies, laid out as <carrier>/<file>
+    python3 tools/verify.py --selftest           # the absence search on planted sentences
 
 `tools/build_rules.py` rebuilds `data/rules.json` from local copies (`--sources DIR`), cutting
 each quote out of the text layer between two anchors, so no quote is retyped. Both

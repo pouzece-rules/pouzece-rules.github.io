@@ -1,7 +1,26 @@
 // Pure checks on data/rules.json. scripts/build-data.mjs runs them before it writes
 // data/rules.js, and the tests run them again, so the page never shows a rule without its
 // quote, a gap without its topic, or an answer with a number the document does not have.
-// tools/verify.py makes the same number check against the documents themselves.
+// tools/verify.py makes the same number check against the documents themselves, and for an
+// answer that says the terms give no figure, it searches the whole document for one.
+
+/** Words that say an answer gives no figure for its topic; such an answer needs not_stated. */
+export const NEGATIVE = /\bnot stated\b|\bno (?:general )?number\b|\bset no\b|\bis not given\b|\bnone given\b/i;
+
+/**
+ * The quotes that back a rule or a gap, and for a not_stated one also its document's own
+ * date line, which backs the date the answer names, such as "(July 2026)".
+ *
+ * :param data: The parsed rules.json.
+ * :param item: A rule or a gap.
+ * :param quotes: Its own quotes.
+ * :param sourceId: The document it was checked in.
+ * :return: The quotes, with the date line added when it applies.
+ */
+function backingQuotes(data, item, quotes, sourceId) {
+  const dateLine = item.not_stated && data.sources[sourceId] ? data.sources[sourceId].doc_date_quote : null;
+  return dateLine ? [...quotes, dateLine] : quotes;
+}
 
 /**
  * Every number written in English text, as numbers. Thousands commas are dropped, so
@@ -95,7 +114,10 @@ export function checkData(data) {
       if (!gap.text_en) {
         problems.push(`${carrier.id}: gap for ${gap.topic} has no text`);
       }
-      const unbacked = unbackedNumbers(gap.text_en, gap.quote ? [gap.quote] : []);
+      if (NEGATIVE.test(gap.text_en || "") && !gap.not_stated) {
+        problems.push(`${carrier.id}: gap for ${gap.topic} says the terms give no figure but has no not_stated`);
+      }
+      const unbacked = unbackedNumbers(gap.text_en, backingQuotes(data, gap, gap.quote ? [gap.quote] : [], carrier.source_main));
       if (unbacked.length) {
         problems.push(`${carrier.id}: gap for ${gap.topic} has numbers no quote holds: ${unbacked.join(", ")}`);
       }
@@ -121,7 +143,10 @@ export function checkData(data) {
         problems.push(`${carrier.id}: ${topic} source ${rule.source} has no url`);
       }
       for (const field of ["answer_en", "short_en"]) {
-        const unbacked = unbackedNumbers(rule[field], ruleQuotes(rule), rule.value);
+        if (NEGATIVE.test(rule[field]) && !rule.not_stated) {
+          problems.push(`${carrier.id}: ${topic} ${field} says the terms give no figure but has no not_stated`);
+        }
+        const unbacked = unbackedNumbers(rule[field], backingQuotes(data, rule, ruleQuotes(rule), rule.source), rule.value);
         if (unbacked.length) {
           problems.push(`${carrier.id}: ${topic} ${field} has numbers no quote holds: ${unbacked.join(", ")}`);
         }

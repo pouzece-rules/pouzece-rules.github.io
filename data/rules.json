@@ -123,13 +123,14 @@
    "rules": {
     "cod_payout_deadline": null,
     "delivery_attempts": {
-     "answer_en": "The terms set no number of delivery attempts. The recipient may ask the destination post office, in writing or orally, for a repeat delivery; the postage set in the price list for it is paid when the parcel is handed over.",
+     "answer_en": "The number of attempts is not stated in the general terms (an undated copy in the RATEL register). The recipient may ask the destination post office, in writing or orally, for a repeat delivery; the postage set in the price list for it is paid when the parcel is handed over.",
      "short_en": "Repeat delivery on the recipient's request",
      "value": null,
      "unit": null,
      "quote": "Поновну доставу поштанске пошиљке у унутрашњем и међународном поштанском саобраћају, прималац може захтевати за све врсте поштанских пошиљака, како у писаној форми, тако и усмено од одредишне поште. За ову услугу поштарина која је утврђена ценовником, плаћа се приликом уручења пошиљке.",
      "source": "posta_ou_izvan_upu",
-     "article": "Član 8"
+     "article": "Član 8",
+     "not_stated": true
     },
     "storage_period": {
      "answer_en": "Post Express items are held at the post office for 5 working days, counted from the day after the arrival notice is left. In a parcel locker an item waits 2 working days, then goes to the delivering post office, where it is held until the end of the post office period.",
@@ -430,9 +431,10 @@
     },
     {
      "topic": "delivery_attempts",
-     "text_en": "No number of delivery attempts stated (the terms mention 'failed delivery attempts' without a count).",
+     "text_en": "The number of attempts is not stated in the general terms (August 2026); they mention failed delivery attempts without a count.",
      "quote": "Nakon neuspelih pokušaja uručenja i1i preusmeravanja",
-     "source": "dexpress_ou"
+     "source": "dexpress_ou",
+     "not_stated": true
     }
    ]
   },
@@ -443,7 +445,7 @@
    "rules": {
     "cod_payout_deadline": null,
     "delivery_attempts": {
-     "answer_en": "No general number of attempts is given. The terms say the parcel goes back to the sender right after the first delivery attempt (unless agreed otherwise with the sender) when the recipient refuses it, is unknown, the address is incomplete or wrong, the recipient moved or died, or refuses to pay the COD amount or delivery.",
+     "answer_en": "No general number of attempts is stated in the general terms (May 2026). They say the parcel goes back to the sender right after the first delivery attempt (unless agreed otherwise with the sender) when the recipient refuses it, is unknown, the address is incomplete or wrong, the recipient moved or died, or refuses to pay the COD amount or delivery.",
      "short_en": "Listed cases go back after the first attempt",
      "value": null,
      "unit": null,
@@ -455,7 +457,8 @@
        "quote": "1) primalac odbio prijem pošiljke; 2) primalac nepoznat; 3) nepotpuna adresa; 4) netačna adresa; 5) primalac preseljen; 6) primalac umro; 7) primalac odbije da plati iznos otkupnine ili dostave.",
        "article": "Raspolaganje pošiljkom"
       }
-     ]
+     ],
+     "not_stated": true
     },
     "storage_period": {
      "answer_en": "If the recipient is not at home, a notice is left and the parcel is held for the next 2 days (the terms say days, not working days). If the recipient comes in that time, it is handed over without a storage fee; if not, it is returned to the sender.",
@@ -748,7 +751,8 @@
     },
     {
      "topic": "delivery_attempts",
-     "text_en": "No number of delivery attempts stated."
+     "text_en": "The number of attempts is not stated in the general terms (July 2026).",
+     "not_stated": true
     }
    ]
   },
@@ -893,9 +897,10 @@
     },
     {
      "topic": "delivery_attempts",
-     "text_en": "No number of delivery attempts stated (SMS/Viber notice after a failed attempt, without a count).",
+     "text_en": "The number of attempts is not stated in the general terms (November 2025); an SMS or Viber notice follows a failed attempt, without a count.",
      "quote": "U slučaju neuspele dostave registrovane poštanske pošiljke Bexexpress šalje 5MS i1i Viber poruku primaocu",
-     "source": "bex_ou"
+     "source": "bex_ou",
+     "not_stated": true
     }
    ]
   }
