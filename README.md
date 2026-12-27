@@ -132,7 +132,11 @@ the terms leave out):
     python3 tools/verify.py --selftest           # the absence search on planted sentences
 
 `tools/build_rules.py` rebuilds `data/rules.json` from local copies (`--sources DIR`), cutting
-each quote out of the text layer between two anchors, so no quote is retyped. Both
+each quote out of the document's printed text between two anchors, so no quote is retyped.
+The printed text is the OCR text layer with the misreadings in `tools/layer_fixes.json` put
+right (such as "i1i" for "ili", or a Latin letter inside a Cyrillic word), each read by eye
+against the scanned page; `rules.json` carries that list under each source, and
+`tools/verify.py` checks every quote against the text layer through it. Both
 need pdftotext (poppler-utils); `tools/ca` holds the intermediate certificate the regulator's
 register (ceneusluga.rs) does not send.
 
@@ -150,8 +154,9 @@ with a low spending limit, and afterwards delete the saved setup and close the t
 
 The general terms each carrier filed with the regulator, from RATEL's public register
 (https://www.ratel.rs/en/general-terms-and-price-lists-for-postal-services), retrieved
-27 December 2026. The documents are scanned PDFs; quotes are copied exactly from their OCR
-text layer and keep its errors. A contract with a carrier can set other terms.
+27 December 2026. The documents are scanned PDFs; quotes give their printed wording, read by
+eye against the page where the OCR text layer misreads it. A contract with a carrier can set
+other terms.
 
 | Carrier | Document |
 | --- | --- |

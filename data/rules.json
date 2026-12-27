@@ -20,7 +20,134 @@
    "doc_date_quote": null,
    "sha256": "61b572c792cc67628b4904c60b5a570645e59a501844494217de0d936fe33200",
    "kind": "pdf-scan",
-   "note": "Covers Post Express (express) shipments. Scanned PDF with OCR text layer; quotes keep OCR artefacts. Handwritten date on page 1 reads '22.04' or '22.09' 2026 (ambiguous), RATEL receipt stamp 02-09-2026 (image only, OCR garbled), so doc_date left null."
+   "note": "Covers Post Express (express) shipments. Scanned PDF with OCR text layer. Handwritten date on page 1 reads '22.04' or '22.09' 2026 (ambiguous), RATEL receipt stamp 02-09-2026 (image only, OCR garbled), so doc_date left null.",
+   "layer_fixes": [
+    {
+     "layer": "могућuости",
+     "print": "могућности",
+     "where": "p. 16"
+    },
+    {
+     "layer": "Пеуручена",
+     "print": "Неуручена",
+     "where": "p. 17"
+    },
+    {
+     "layer": "поштанскик",
+     "print": "поштанских",
+     "where": "p. 17"
+    },
+    {
+     "layer": "примапац",
+     "print": "прималац",
+     "where": "p. 10"
+    },
+    {
+     "layer": "еротсiсог",
+     "print": "еротског",
+     "where": "p. 10"
+    },
+    {
+     "layer": "новад,",
+     "print": "новац,",
+     "where": "p. 10"
+    },
+    {
+     "layer": "метале u вредне",
+     "print": "метале и вредне",
+     "where": "p. 10"
+    },
+    {
+     "layer": "б) живе животиње, осим",
+     "print": "6) живе животиње, осим",
+     "where": "p. 10"
+    },
+    {
+     "layer": "cao6paћajy",
+     "print": "саобраћају",
+     "where": "throughout"
+    },
+    {
+     "layer": "чиј и ј е",
+     "print": "чији је",
+     "where": "p. 10"
+    },
+    {
+     "layer": "кој у се",
+     "print": "коју се",
+     "where": "p. 10"
+    },
+    {
+     "layer": "слањеје",
+     "print": "слање је",
+     "where": "p. 10"
+    },
+    {
+     "layer": "сутра\", „Данас за сутра-испорука у пошти\" и„Данас за данас\", док за услуге „Данас за сутра- испорука на пакетомату\" и„Данас за одмах\"",
+     "print": "сутра”, „Данас за сутра-испорука у пошти” и „Данас за данас”, док за услуге „Данас за сутра-испорука на пакетомату” и „Данас за одмах”",
+     "where": "p. 20"
+    },
+    {
+     "layer": "„Данас за сутра\", „Данас за сутра- испорука у пошти\" и„Данас за данас\" примају",
+     "print": "„Данас за сутра”, „Данас за сутра-испорука у пошти” и „Данас за данас” примају",
+     "where": "p. 20"
+    },
+    {
+     "layer": "могуЬности",
+     "print": "могућности",
+     "where": "p. 20"
+    },
+    {
+     "layer": "60х50х50 ст изузев",
+     "print": "60x50x50 cm изузев",
+     "where": "p. 20"
+    },
+    {
+     "layer": "u обима",
+     "print": "и обима",
+     "where": "p. 20"
+    },
+    {
+     "layer": "300 ст,",
+     "print": "300 cm,",
+     "where": "p. 20"
+    },
+    {
+     "layer": "до. 150 ст.",
+     "print": "до 150 cm.",
+     "where": "p. 20"
+    },
+    {
+     "layer": "дана — за Пост",
+     "print": "дана – за Пост",
+     "where": "p. 26"
+    },
+    {
+     "layer": "из овин општих",
+     "print": "из ових општих",
+     "where": "p. 26"
+    },
+    {
+     "layer": "рока предвиђеног. за чување",
+     "print": "рока предвиђеног за чување",
+     "where": "p. 26"
+    },
+    {
+     "layer": "њиково",
+     "print": "њихово",
+     "where": "p. 27"
+    },
+    {
+     "layer": "већu",
+     "print": "већи",
+     "where": "p. 25"
+    },
+    {
+     "layer": "кадаје",
+     "print": "када је",
+     "where": "p. 27"
+    }
+   ]
   },
   "posta_ou_upu": {
    "title": "Opšti uslovi za obavljanje univerzalne poštanske usluge (JPO Pošta Srbije d.o.o.)",
@@ -30,7 +157,89 @@
    "doc_date_quote": null,
    "sha256": "fcf4068327d18f91010b6dcc5fe5aae904a95637e730b1d079891d63a8ea5b97",
    "kind": "pdf-scan",
-   "note": "Universal service terms (letters, parcels up to 10 kg). Quoted only where a Post Express answer covers Pošta's ordinary COD parcel up to 10 kg, a universal service. Scanned PDF with OCR text layer."
+   "note": "Universal service terms (letters, parcels up to 10 kg). Quoted only where a Post Express answer covers Pošta's ordinary COD parcel up to 10 kg, a universal service. Scanned PDF with OCR text layer.",
+   "layer_fixes": [
+    {
+     "layer": "највеffа",
+     "print": "највећа",
+     "where": "p. 19"
+    },
+    {
+     "layer": "cao6paћajy",
+     "print": "саобраћају",
+     "where": "throughout"
+    },
+    {
+     "layer": "cao6paћaja",
+     "print": "саобраћаја",
+     "where": "throughout"
+    },
+    {
+     "layer": "пријемује",
+     "print": "пријему је",
+     "where": "p. 19"
+    },
+    {
+     "layer": "ц унутрашњем",
+     "print": "У унутрашњем",
+     "where": "p. 19"
+    },
+    {
+     "layer": "3000 шт,",
+     "print": "3000 mm,",
+     "where": "p. 19"
+    },
+    {
+     "layer": "1500 тт,",
+     "print": "1500 mm,",
+     "where": "p. 19"
+    },
+    {
+     "layer": "враТiене",
+     "print": "враћене",
+     "where": "p. 28"
+    },
+    {
+     "layer": "наплаћуј е",
+     "print": "наплаћује",
+     "where": "p. 28"
+    },
+    {
+     "layer": "б) живе животиње;",
+     "print": "6) живе животиње;",
+     "where": "p. 35"
+    },
+    {
+     "layer": "слањеје",
+     "print": "слање је",
+     "where": "p. 35"
+    },
+    {
+     "layer": "зактев",
+     "print": "захтев",
+     "where": "p. 40"
+    },
+    {
+     "layer": "пуномоћuику",
+     "print": "пуномоћнику",
+     "where": "p. 40"
+    },
+    {
+     "layer": "којаје",
+     "print": "која је",
+     "where": "p. 42"
+    },
+    {
+     "layer": "следећuм",
+     "print": "следећим",
+     "where": "p. 42"
+    },
+    {
+     "layer": "рачунајуriи",
+     "print": "рачунајући",
+     "where": "p. 47"
+    }
+   ]
   },
   "dexpress_ou": {
    "title": "Opšti uslovi za obavljanje poštanskih usluga DAILY EXPRESS (D Express)",
@@ -40,17 +249,176 @@
    "doc_date_quote": "Avgust 2026.",
    "sha256": "236475fbf76591feec4bcaaf3f3b9630bfb9e5fe5f163f97227b258c8322110d",
    "kind": "pdf-scan",
-   "note": "Cover page gives month only (August 2026). Scanned PDF with OCR text layer."
+   "note": "Cover page gives month only (August 2026). Scanned PDF with OCR text layer.",
+   "layer_fixes": [
+    {
+     "layer": "i1i",
+     "print": "ili",
+     "where": "throughout"
+    },
+    {
+     "layer": "iii",
+     "print": "ili",
+     "where": "throughout"
+    },
+    {
+     "layer": "ро",
+     "print": "po",
+     "where": "throughout (Cyrillic р and о)"
+    },
+    {
+     "layer": "је",
+     "print": "je",
+     "where": "throughout (Cyrillic ј and е)"
+    },
+    {
+     "layer": "о",
+     "print": "o",
+     "where": "throughout (Cyrillic о)"
+    },
+    {
+     "layer": "posiovnicama",
+     "print": "poslovnicama",
+     "where": "p. 19"
+    },
+    {
+     "layer": "sMs",
+     "print": "SMS",
+     "where": "p. 19"
+    },
+    {
+     "layer": "rekiamacija",
+     "print": "reklamacija",
+     "where": "p. 24"
+    },
+    {
+     "layer": "RepubIike",
+     "print": "Republike",
+     "where": "p. 15"
+    },
+    {
+     "layer": "zdravije",
+     "print": "zdravlje",
+     "where": "p. 15"
+    },
+    {
+     "layer": "ириćије",
+     "print": "upućuje",
+     "where": "p. 15"
+    },
+    {
+     "layer": "80 ст",
+     "print": "80 cm",
+     "where": "p. 7"
+    },
+    {
+     "layer": "prosieđuje",
+     "print": "prosleđuje",
+     "where": "p. 7"
+    },
+    {
+     "layer": "3 т;",
+     "print": "3 m;",
+     "where": "p. 8"
+    },
+    {
+     "layer": "4 т.",
+     "print": "4 m.",
+     "where": "p. 8"
+    }
+   ]
   },
   "cityexpress_ou": {
    "title": "Opšti uslovi City Express-a za obavljanje poštanskih usluga",
    "publisher": "City Express d.o.o. (Surčin)",
    "url": "https://ceneusluga.rs/operator/pricelist/CITY_EXPRESS_DOO_OU.pdf",
    "doc_date": null,
-   "doc_date_quote": "Мај 2026.godine",
+   "doc_date_quote": "Maj 2026.godine",
    "sha256": "63026af7127ce22f77024cee69a040e639cd9bb112ca670ee02e3f6451005fa5",
    "kind": "pdf-scan",
-   "note": "Signature block gives month only (May 2026). Scanned PDF with OCR text layer."
+   "note": "Signature block gives month only (May 2026). Scanned PDF with OCR text layer.",
+   "layer_fixes": [
+    {
+     "layer": "Мај 2026",
+     "print": "Maj 2026",
+     "where": "p. 11"
+    },
+    {
+     "layer": "је",
+     "print": "je",
+     "where": "throughout (Cyrillic ј and е)"
+    },
+    {
+     "layer": "ćе",
+     "print": "će",
+     "where": "throughout (Cyrillic е)"
+    },
+    {
+     "layer": "о",
+     "print": "o",
+     "where": "throughout (Cyrillic о)"
+    },
+    {
+     "layer": "до",
+     "print": "do",
+     "where": "throughout (Cyrillic д and о)"
+    },
+    {
+     "layer": "па",
+     "print": "na",
+     "where": "throughout (Cyrillic п and а)"
+    },
+    {
+     "layer": "standardna masa i dimenzije",
+     "print": "Standardna masa i dimenzije",
+     "where": "p. 2"
+    },
+    {
+     "layer": "60х60х60 ст.",
+     "print": "60x60x60 cm.",
+     "where": "p. 2"
+    },
+    {
+     "layer": "(120х80 ст)",
+     "print": "(120x80 cm)",
+     "where": "p. 3"
+    },
+    {
+     "layer": "185 ст",
+     "print": "185 cm",
+     "where": "p. 3"
+    },
+    {
+     "layer": "lzveštaj",
+     "print": "Izveštaj",
+     "where": "p. 7"
+    },
+    {
+     "layer": "predvidenom",
+     "print": "predviđenom",
+     "where": "p. 7"
+    },
+    {
+     "layer": "utvrdene",
+     "print": "utvrđene",
+     "where": "p. 7"
+    },
+    {
+     "layer": "medunarodnom",
+     "print": "međunarodnom",
+     "where": "p. 8"
+    },
+    {
+     "layer": "potvrdenja",
+     "print": "potvrđenja",
+     "where": "p. 10"
+    },
+    {
+     "layer": "С1ТУ",
+     "print": "CITY",
+     "where": "p. 10"
+    }
+   ]
   },
   "aks_ou": {
    "title": "Opšte uslove za obavljanje poštanskih usluga AKS Express Kurir d.o.o. Šabac",
@@ -60,7 +428,69 @@
    "doc_date_quote": "U Šapcu, jul 2026. godine",
    "sha256": "0e3326f54dbec3b507dc4756fd50da464e8fc10714df063aef0afcef4d8ec2db",
    "kind": "pdf-scan",
-   "note": "Signature block gives month only (July 2026). Scanned PDF with OCR text layer."
+   "note": "Signature block gives month only (July 2026). Scanned PDF with OCR text layer.",
+   "layer_fixes": [
+    {
+     "layer": "i1i",
+     "print": "ili",
+     "where": "throughout"
+    },
+    {
+     "layer": "iii",
+     "print": "ili",
+     "where": "throughout"
+    },
+    {
+     "layer": "о",
+     "print": "o",
+     "where": "throughout (Cyrillic о)"
+    },
+    {
+     "layer": "је",
+     "print": "je",
+     "where": "throughout (Cyrillic ј and е)"
+    },
+    {
+     "layer": "pošiljke — desetostruki",
+     "print": "pošiljke – desetostruki",
+     "where": "p. 19"
+    },
+    {
+     "layer": "pošiljke — iznos označen",
+     "print": "pošiljke – iznos označen",
+     "where": "p. 19"
+    },
+    {
+     "layer": "1,65 т.",
+     "print": "1,65 m.",
+     "where": "p. 3"
+    },
+    {
+     "layer": "ирlаćије",
+     "print": "uplaćuje",
+     "where": "p. 4"
+    },
+    {
+     "layer": "80ст",
+     "print": "80cm",
+     "where": "p. 5"
+    },
+    {
+     "layer": "preiazi",
+     "print": "prelazi",
+     "where": "p. 5"
+    },
+    {
+     "layer": "ostavijen",
+     "print": "ostavljen",
+     "where": "p. 13"
+    },
+    {
+     "layer": "tačkamal,",
+     "print": "tačkama1,",
+     "where": "p. 13"
+    }
+   ]
   },
   "bex_ou": {
    "title": "Opšti uslovi za obavljanje poštanskih usluga Bexexpress d.o.o. Šabac",
@@ -70,7 +500,89 @@
    "doc_date_quote": "Šabac, novembar 2025. godine",
    "sha256": "5e3d999fd81a25e13315e535f43fac63f2c5d2710c33140769ac27ba136ebd2e",
    "kind": "pdf-scan",
-   "note": "Signature block gives month only (November 2025); replaces the June 2025 terms. Scanned PDF with OCR text layer."
+   "note": "Signature block gives month only (November 2025); replaces the June 2025 terms. Scanned PDF with OCR text layer.",
+   "layer_fixes": [
+    {
+     "layer": "i1i",
+     "print": "ili",
+     "where": "throughout"
+    },
+    {
+     "layer": "је",
+     "print": "je",
+     "where": "throughout (Cyrillic ј and е)"
+    },
+    {
+     "layer": "о",
+     "print": "o",
+     "where": "throughout (Cyrillic о)"
+    },
+    {
+     "layer": "ирlаćије",
+     "print": "uplaćuje",
+     "where": "p. 8"
+    },
+    {
+     "layer": "8Ocm",
+     "print": "80cm",
+     "where": "p. 9"
+    },
+    {
+     "layer": "Зт",
+     "print": "3m",
+     "where": "p. 9"
+    },
+    {
+     "layer": "4т",
+     "print": "4m",
+     "where": "p. 9"
+    },
+    {
+     "layer": "120х80ст,",
+     "print": "120x80cm,",
+     "where": "p. 10"
+    },
+    {
+     "layer": "160ст",
+     "print": "160cm",
+     "where": "p. 10"
+    },
+    {
+     "layer": "рlаćа",
+     "print": "plaća",
+     "where": "p. 12"
+    },
+    {
+     "layer": "i<ao",
+     "print": "kao",
+     "where": "p. 15"
+    },
+    {
+     "layer": "1<oji",
+     "print": "koji",
+     "where": "p. 15"
+    },
+    {
+     "layer": "ekspioataciju",
+     "print": "eksploataciju",
+     "where": "p. 16"
+    },
+    {
+     "layer": "5MS",
+     "print": "SMS",
+     "where": "p. 17"
+    },
+    {
+     "layer": "napiatiti",
+     "print": "naplatiti",
+     "where": "p. 19"
+    },
+    {
+     "layer": "rekiamaciju",
+     "print": "reklamaciju",
+     "where": "p. 23"
+    }
+   ]
   }
  },
  "topics": {
@@ -154,7 +666,7 @@
      "short_en": "5 working days, 2 in a parcel locker",
      "value": 5,
      "unit": "working_days",
-     "quote": "5 (пет) радних дана — за Пост експрес пошиљке, пакете у унутрашњем поштанском саобраћају и поштанске пошиљке за примаоце који користе поштански преградак;",
+     "quote": "5 (пет) радних дана – за Пост експрес пошиљке, пакете у унутрашњем поштанском саобраћају и поштанске пошиљке за примаоце који користе поштански преградак;",
      "source": "posta_ou_izvan_upu",
      "article": "Član 35",
      "extra_quotes": [
@@ -168,11 +680,11 @@
        "article": "Član 35"
       },
       {
-       "quote": "Поштанске пошиљке из овин општих услова чувају се у пакетоматима 2 (два) радна дана од дана приспећа у пакетомат",
+       "quote": "Поштанске пошиљке из ових општих услова чувају се у пакетоматима 2 (два) радна дана од дана приспећа у пакетомат",
        "article": "Član 35"
       },
       {
-       "quote": "након чега се отпремају у испоручну пошту надлежну за пуњење пакетомата, где се чувају до истека рока предвиђеног.",
+       "quote": "након чега се отпремају у испоручну пошту надлежну за пуњење пакетомата, где се чувају до истека рока предвиђеног за чување пошиљака у испоручној пошти, у складу са ставом 1. овог члана.",
        "article": "Član 35"
       },
       {
@@ -202,7 +714,7 @@
      "short_en": "Post Express: back to the sender by the next working day",
      "value": null,
      "unit": null,
-     "quote": "Пеуручена пошиљка се, ако пошиљалац није другачије одредио, враћа пошиљаоцу најкасније наредног радног дана, када је организован пренос поштанскик пошиљака, у следећим случајевима: 1) прималац одбио пријем;",
+     "quote": "Неуручена пошиљка се, ако пошиљалац није другачије одредио, враћа пошиљаоцу најкасније наредног радног дана, када је организован пренос поштанских пошиљака, у следећим случајевима: 1) прималац одбио пријем;",
      "source": "posta_ou_izvan_upu",
      "article": "Član 22",
      "extra_quotes": [
@@ -212,16 +724,16 @@
        "source": "posta_ou_upu"
       },
       {
-       "quote": "Све регистроване поштанске пошиљке, осим Пост експрес пошиљака за које је пошиљалац платио поштарину, подлежу плаћању повратне поштарине, ако за њиково неуручење није одговорна Пошта Србије.",
+       "quote": "Све регистроване поштанске пошиљке, осим Пост експрес пошиљака за које је пошиљалац платио поштарину, подлежу плаћању повратне поштарине, ако за њихово неуручење није одговорна Пошта Србије.",
        "article": "Član 37"
       },
       {
-       "quote": "враћају се на адресу пошиљаоца, којаје означена на пошиљци, у следећuм случајевима: - прималац одбио пријем;",
+       "quote": "враћају се на адресу пошиљаоца, која је означена на пошиљци, у следећим случајевима: - прималац одбио пријем;",
        "article": "Član 69",
        "source": "posta_ou_upu"
       },
       {
-       "quote": "За враТiене неуручене регистроване пошиљке из унутрашњег и међународног поштанског cao6paћaja, ако за њихово неуручење није одговорна Пошта Србије, од пошиљаоца се приликом уручења наплаћуј е повратна поштарина у складу са ценовником и другим актима Поште Србије.",
+       "quote": "За враћене неуручене регистроване пошиљке из унутрашњег и међународног поштанског саобраћаја, ако за њихово неуручење није одговорна Пошта Србије, од пошиљаоца се приликом уручења наплаћује повратна поштарина у складу са ценовником и другим актима Поште Србије.",
        "article": "Član 45",
        "source": "posta_ou_upu"
       },
@@ -237,7 +749,7 @@
      "short_en": "No, handed over closed",
      "value": null,
      "unit": null,
-     "quote": "Све пошиљке се уручују затворене без могућuости отварања ради провере садржине пошиљке на захтев примаоца.",
+     "quote": "Све пошиљке се уручују затворене без могућности отварања ради провере садржине пошиљке на захтев примаоца.",
      "source": "posta_ou_izvan_upu",
      "article": "Član 21",
      "extra_quotes": [
@@ -247,12 +759,12 @@
        "source": "posta_ou_upu"
       },
       {
-       "quote": "Све пошиљке се уручују затворене без могућности отварања ради провере садржине пошиљке на зактев примаоца.",
+       "quote": "Све пошиљке се уручују затворене без могућности отварања ради провере садржине пошиљке на захтев примаоца.",
        "article": "Član 65",
        "source": "posta_ou_upu"
       },
       {
-       "quote": "Откупна и оцарињена пошиљка уручује се примаоцу, пуномоћuику или овлашћеном лицу уз претходну наплату откупног износа или износа којим је пошиљка оптерећена",
+       "quote": "Откупна и оцарињена пошиљка уручује се примаоцу, пуномоћнику или овлашћеном лицу уз претходну наплату откупног износа или износа којим је пошиљка оптерећена",
        "article": "Član 65",
        "source": "posta_ou_upu"
       }
@@ -310,7 +822,7 @@
      "short_en": "60 days from the day after posting",
      "value": 60,
      "unit": "days",
-     "quote": "изјавити рекламацију Пошти Србије у року од 60 (шездесет) дана у унутрашњем поштанском cao6paћajy и у року од 6 (шест) месеци у међународном поштанском cao6paћajy, рачунајући од наредног дана од дана предаје поштанске пошиљке.",
+     "quote": "изјавити рекламацију Пошти Србије у року од 60 (шездесет) дана у унутрашњем поштанском саобраћају и у року од 6 (шест) месеци у међународном поштанском саобраћају, рачунајући од наредног дана од дана предаје поштанске пошиљке.",
      "source": "posta_ou_izvan_upu",
      "article": "Član 38",
      "extra_quotes": [
@@ -324,7 +836,7 @@
        "article": "Član 40"
       },
       {
-       "quote": "изјавити рекламацију Пошти Србије у року од 60 (шездесет) дана у унутрашњем поштанском саобраћају и у року од 6 (шест) месеци у међународном поштанском саобраћају, рачунајуriи од наредног дана од дана предаје поштанске пошиљке.",
+       "quote": "изјавити рекламацију Пошти Србије у року од 60 (шездесет) дана у унутрашњем поштанском саобраћају и у року од 6 (шест) месеци у међународном поштанском саобраћају, рачунајући од наредног дана од дана предаје поштанске пошиљке.",
        "article": "Član 76",
        "source": "posta_ou_upu"
       },
@@ -345,11 +857,11 @@
      "article": "Član 15",
      "extra_quotes": [
       {
-       "quote": "2) наркотике и психотропне супстанце, осим када су пошиљалац и примапац овлашћени за њихов промет односно за њихову употребу;",
+       "quote": "2) наркотике и психотропне супстанце, осим када су пошиљалац и прималац овлашћени за њихов промет односно за њихову употребу;",
        "article": "Član 15"
       },
       {
-       "quote": "3) материјале порнографског или еротсiсог карактера који приказују сексуалну експлоатацију деце (дечију порнографију), односно сексуалне радње људи које се односе на животиње и некрофилију;",
+       "quote": "3) материјале порнографског или еротског карактера који приказују сексуалну експлоатацију деце (дечију порнографију), односно сексуалне радње људи које се односе на животиње и некрофилију;",
        "article": "Član 15"
       },
       {
@@ -357,15 +869,15 @@
        "article": "Član 15"
       },
       {
-       "quote": "5) новад, кованице, новчанице, друге хартије од вредности, племените метале u вредне комаде накита, осим у вредносним пошиљкама;",
+       "quote": "5) новац, кованице, новчанице, друге хартије од вредности, племените метале и вредне комаде накита, осим у вредносним пошиљкама;",
        "article": "Član 15"
       },
       {
-       "quote": "б) живе животиње, осим пчела, пијавица и свилених буба, чији пренос је дозвољен у експрес пошиљкама у унутрашњем cao6paћajy;",
+       "quote": "6) живе животиње, осим пчела, пијавица и свилених буба, чији пренос је дозвољен у експрес пошиљкама у унутрашњем саобраћају;",
        "article": "Član 15"
       },
       {
-       "quote": "7) предмете чиј и ј е увоз забрањен у држави у кој у се шаље; 8) друге материје, односно предмете чије слањеје забрањено другим прописима.",
+       "quote": "7) предмете чији је увоз забрањен у држави у коју се шаље; 8) друге материје, односно предмете чије слање је забрањено другим прописима.",
        "article": "Član 15"
       },
       {
@@ -379,18 +891,18 @@
        "source": "posta_ou_upu"
       },
       {
-       "quote": "б) живе животиње; 7) предмете чији је увоз забрањен у држави у коју се шаље; 8) друге материје, односно предмете чије слањеје забрањено другим прописима.",
+       "quote": "6) живе животиње; 7) предмете чији је увоз забрањен у држави у коју се шаље; 8) друге материје, односно предмете чије слање је забрањено другим прописима.",
        "article": "Član 58",
        "source": "posta_ou_upu"
       }
      ]
     },
     "max_dimensions_weight": {
-     "answer_en": "Post Express: max 20 kg for 'Danas za sutra', 'Danas za sutra - isporuka u pošti' and 'Danas za danas'; max 15 kg for 'Danas za sutra - isporuka na paketomatu' (parcel locker) and 'Danas za odmah'. Above 20 kg, up to 50 kg, only where there are technical means to accept and handle it. Standard max size 60x50x50 cm; larger items are non-standard: length plus girth at the widest point up to 300 cm, largest side up to 150 cm. Pošta's ordinary COD parcel (otkupni paket) up to 10 kg is a universal service, and the universal-service terms set at most 10 kg, length plus girth at the widest point up to 3,000 mm and the largest side up to 1,500 mm, unless it is a bulky parcel (the units are read from the scanned page, where the text layer garbles them). Over 10 kg, up to 31.5 kg, the parcel falls under the terms for services outside the universal service, which set the largest parcel weight at 31.5 kg.",
+     "answer_en": "Post Express: max 20 kg for 'Danas za sutra', 'Danas za sutra - isporuka u pošti' and 'Danas za danas'; max 15 kg for 'Danas za sutra - isporuka na paketomatu' (parcel locker) and 'Danas za odmah'. Above 20 kg, up to 50 kg, only where there are technical means to accept and handle it. Standard max size 60x50x50 cm; larger items are non-standard: length plus girth at the widest point up to 300 cm, largest side up to 150 cm. Pošta's ordinary COD parcel (otkupni paket) up to 10 kg is a universal service, and the universal-service terms set at most 10 kg, length plus girth at the widest point up to 3,000 mm and the largest side up to 1,500 mm, unless it is a bulky parcel. Over 10 kg, up to 31.5 kg, the parcel falls under the terms for services outside the universal service, which set the largest parcel weight at 31.5 kg.",
      "short_en": "Post Express 20 kg; COD parcel 31.5 kg (universal service up to 10 kg)",
      "value": 20,
      "unit": "kg",
-     "quote": "Максимална маса Пост експрес пошиљке износи 20 kg за услуге „Данас за сутра\", „Данас за сутра-испорука у пошти\" и„Данас за данас\", док за услуге „Данас за сутра- испорука на пакетомату\" и„Данас за одмах\" максимална маса пошиљке износи 15 kg.",
+     "quote": "Максимална маса Пост експрес пошиљке износи 20 kg за услуге „Данас за сутра”, „Данас за сутра-испорука у пошти” и „Данас за данас”, док за услуге „Данас за сутра-испорука на пакетомату” и „Данас за одмах” максимална маса пошиљке износи 15 kg.",
      "source": "posta_ou_izvan_upu",
      "article": "Član 26",
      "extra_quotes": [
@@ -400,15 +912,15 @@
        "source": "posta_ou_upu"
       },
       {
-       "quote": "Пост експрес пошиљке чија је маса већа од 20 kg за услуге „Данас за сутра\", „Данас за сутра- испорука у пошти\" и„Данас за данас\" примају се искључиво уколико постоје техничке могуЬности за пријем и манипулацију пошиљкама, при чему максимална маса пошиљке не може бити већа од 50 kg.",
+       "quote": "Пост експрес пошиљке чија је маса већа од 20 kg за услуге „Данас за сутра”, „Данас за сутра-испорука у пошти” и „Данас за данас” примају се искључиво уколико постоје техничке могућности за пријем и манипулацију пошиљкама, при чему максимална маса пошиљке не може бити већа од 50 kg.",
        "article": "Član 26"
       },
       {
-       "quote": "Максималне димензије Пост експрес пошиљке износе 60х50х50 ст изузев ако је у питању пошиљка нестандардних димензија.",
+       "quote": "Максималне димензије Пост експрес пошиљке износе 60x50x50 cm изузев ако је у питању пошиљка нестандардних димензија.",
        "article": "Član 26"
       },
       {
-       "quote": "Збир дужине u обима пошиљке нестандардних димензија на најширем месту попречно може бити највише 300 ст, с тим да највећа димензија може бити до. 150 ст.",
+       "quote": "Збир дужине и обима пошиљке нестандардних димензија на најширем месту попречно може бити највише 300 cm, с тим да највећа димензија може бити до 150 cm.",
        "article": "Član 26"
       },
       {
@@ -416,12 +928,12 @@
        "article": "Član 32"
       },
       {
-       "quote": "У складу са овим општим условима, највеffа маса пакета у унутрашњем и међународном поштанском cao6paћajy у пријемује 10 (десет) килограма.",
+       "quote": "У складу са овим општим условима, највећа маса пакета у унутрашњем и међународном поштанском саобраћају у пријему је 10 (десет) килограма.",
        "article": "Član 33",
        "source": "posta_ou_upu"
       },
       {
-       "quote": "ц унутрашњем поштанском cao6paћajy збир дужине и обима пакета на најширем месту попречно може бити највише 3000 шт, с тим да највећа димензија може бити до 1500 тт, изузев ако је у питању гломазни пакет.",
+       "quote": "У унутрашњем поштанском саобраћају збир дужине и обима пакета на најширем месту попречно може бити највише 3000 mm, с тим да највећа димензија може бити до 1500 mm, изузев ако је у питању гломазни пакет.",
        "article": "Član 33",
        "source": "posta_ou_upu"
       }
@@ -461,12 +973,12 @@
      "short_en": "3 working days",
      "value": 3,
      "unit": "working_days",
-     "quote": "Nakon neuspelih pokušaja uručenja i1i preusmeravanja ро zahtevu korisnika, pošiljke se čuvaju radi isporuke u posiovnicama, paket šopovima i1i drugim ovlašćenim lokacijama D Express-a, u trajanju od tri radna dana",
+     "quote": "Nakon neuspelih pokušaja uručenja ili preusmeravanja po zahtevu korisnika, pošiljke se čuvaju radi isporuke u poslovnicama, paket šopovima ili drugim ovlašćenim lokacijama D Express-a, u trajanju od tri radna dana",
      "source": "dexpress_ou",
      "article": "13.2",
      "extra_quotes": [
       {
-       "quote": "se primalac obaveštava putem sMs poruke, elektronske pošte iii ostavljenim izveštajem",
+       "quote": "se primalac obaveštava putem SMS poruke, elektronske pošte ili ostavljenim izveštajem",
        "article": "13.2"
       }
      ]
@@ -476,7 +988,7 @@
      "short_en": "Back to the sender the next working day, as a rule",
      "value": null,
      "unit": null,
-     "quote": "Pošiljke iz prethodnog stava, osim pošiljaka kojima је istekao rok čuvanja, ро pravilu se vraćaju pošiljaocu narednog radnog dana, nakon pokušaja pribavljanja dodatnih instrukcija pošiljaoca",
+     "quote": "Pošiljke iz prethodnog stava, osim pošiljaka kojima je istekao rok čuvanja, po pravilu se vraćaju pošiljaocu narednog radnog dana, nakon pokušaja pribavljanja dodatnih instrukcija pošiljaoca",
      "source": "dexpress_ou",
      "article": "13.2",
      "extra_quotes": [
@@ -508,7 +1020,7 @@
      "short_en": "Ten times the postage charged",
      "value": null,
      "unit": null,
-     "quote": "za gubitak i1i potpuno oštećenje registrovane pošiljke bez označene vrednosti - desetostruki iznos naplaćene poštarine;",
+     "quote": "za gubitak ili potpuno oštećenje registrovane pošiljke bez označene vrednosti - desetostruki iznos naplaćene poštarine;",
      "source": "dexpress_ou",
      "article": "17.1"
     },
@@ -517,7 +1029,7 @@
      "short_en": "Declared value plus postage",
      "value": null,
      "unit": null,
-     "quote": "za gubitak i1i potpuno oštećenje vrednosne pošiljke - iznos označene vrednosti pošiljke i iznos naplaćene poštarine",
+     "quote": "za gubitak ili potpuno oštećenje vrednosne pošiljke - iznos označene vrednosti pošiljke i iznos naplaćene poštarine",
      "source": "dexpress_ou",
      "article": "17.1"
     },
@@ -526,12 +1038,12 @@
      "short_en": "60 days from the day after posting",
      "value": 60,
      "unit": "days",
-     "quote": "U unutrašnjem poštanskom saobraćaju rekiamacija se podnosi u roku od 60 dana, računajući od narednog dana od dana predaje pošiljke.",
+     "quote": "U unutrašnjem poštanskom saobraćaju reklamacija se podnosi u roku od 60 dana, računajući od narednog dana od dana predaje pošiljke.",
      "source": "dexpress_ou",
      "article": "16.2",
      "extra_quotes": [
       {
-       "quote": "U slučaju oštećenja i1i umanjenja sadržine pošiljke, reklamacija se podnosi prilikom prijema pošiljke, odnosno najkasnije narednog radnog dana od dana uručenja.",
+       "quote": "U slučaju oštećenja ili umanjenja sadržine pošiljke, reklamacija se podnosi prilikom prijema pošiljke, odnosno najkasnije narednog radnog dana od dana uručenja.",
        "article": "16.2"
       }
      ]
@@ -541,24 +1053,24 @@
      "short_en": "Anything restricted by Serbian law, and more",
      "value": null,
      "unit": null,
-     "quote": "Preko D Express-a zabranjeno је slanje poštanskih pošiljaka koje sadrže predmete i1i materije čiji је prenos zabranjen i1i ograničen važećim propisima RepubIike Srbije, međunarodnim konvencijama i drugim obavezujućim aktima, a naročito pošiljaka koje sadrže:",
+     "quote": "Preko D Express-a zabranjeno je slanje poštanskih pošiljaka koje sadrže predmete ili materije čiji je prenos zabranjen ili ograničen važećim propisima Republike Srbije, međunarodnim konvencijama i drugim obavezujućim aktima, a naročito pošiljaka koje sadrže:",
      "source": "dexpress_ou",
      "article": "11",
      "extra_quotes": [
       {
-       "quote": "- opasne i1i štetne materije i predmete koji mogu ugroziti zdravije i1i život ljudi, oštetiti druge poštanske pošiljke, poštansku opremu i1i imovinu, osim u slučajevima kada je postupanje sa takvim materijama dozvoljeno posebnim propisima i kada su ispunjeni svi zakonom propisani uslovi;",
+       "quote": "- opasne ili štetne materije i predmete koji mogu ugroziti zdravlje ili život ljudi, oštetiti druge poštanske pošiljke, poštansku opremu ili imovinu, osim u slučajevima kada je postupanje sa takvim materijama dozvoljeno posebnim propisima i kada su ispunjeni svi zakonom propisani uslovi;",
        "article": "11"
       },
       {
-       "quote": "- narkotike i psihotropne supstance, osim kada su pošiljalac i primalac ovlašćeni za njihov promet i1i upotrebu u skladu sa posebnim propisima;",
+       "quote": "- narkotike i psihotropne supstance, osim kada su pošiljalac i primalac ovlašćeni za njihov promet ili upotrebu u skladu sa posebnim propisima;",
        "article": "11"
       },
       {
-       "quote": "- materijale pornografskog i1i erotskog sadržaja koji prikazuju seksualnu eksploataciju dece, kao i sadržaje koji obuhvataju seksualne radnje sa životinjama iii nekrofiliju;",
+       "quote": "- materijale pornografskog ili erotskog sadržaja koji prikazuju seksualnu eksploataciju dece, kao i sadržaje koji obuhvataju seksualne radnje sa životinjama ili nekrofiliju;",
        "article": "11"
       },
       {
-       "quote": "- predmete i supstance koje zbog svoje prirode, sastava i1i ambalaže mogu oštetiti druge pošiljke i1i poštansku opremu;",
+       "quote": "- predmete i supstance koje zbog svoje prirode, sastava ili ambalaže mogu oštetiti druge pošiljke ili poštansku opremu;",
        "article": "11"
       },
       {
@@ -566,7 +1078,7 @@
        "article": "11"
       },
       {
-       "quote": "- žive životinje; - predmete čiji је uvoz, izvoz i1i promet zabranjen u državi u koju se pošiljka ириćије; - druge predmete i1i materije čije је slanje zabranjeno i1i ograničeno važećim propisima.",
+       "quote": "- žive životinje; - predmete čiji je uvoz, izvoz ili promet zabranjen u državi u koju se pošiljka upućuje; - druge predmete ili materije čije je slanje zabranjeno ili ograničeno važećim propisima.",
        "article": "11"
       }
      ]
@@ -576,12 +1088,12 @@
      "short_en": "25 kg and 80 cm per package, 20 kg in a parcel locker",
      "value": 25,
      "unit": "kg",
-     "quote": "masa pojedinačnog paketa ne prelazi 25 kg; - nijedna pojedinačna spoljašnja dimenzija ne prelazi 80 ст",
+     "quote": "masa pojedinačnog paketa ne prelazi 25 kg; - nijedna pojedinačna spoljašnja dimenzija ne prelazi 80 cm",
      "source": "dexpress_ou",
      "article": "6.1, 7.3, 7.5",
      "extra_quotes": [
       {
-       "quote": "Nestandardne pošiljke ne mogu imati: - pojedinačnu dimenziju veću od 3 т; - zbir dužine i najvećeg obima (merenog u pravcu različitom od dužine) veći od 4 т.",
+       "quote": "Nestandardne pošiljke ne mogu imati: - pojedinačnu dimenziju veću od 3 m; - zbir dužine i najvećeg obima (merenog u pravcu različitom od dužine) veći od 4 m.",
        "article": "7.3"
       },
       {
@@ -595,13 +1107,13 @@
     {
      "topic": "cod_payout_deadline",
      "text_en": "No deadline for paying the collected COD amount to the sender (the terms only say it is paid to the sender's current account or forwarded by money transfer).",
-     "quote": "koji D Express isplaćuje pošiljaocu uplatom na tekući račun i1i prosieđuje novčanom doznakom",
+     "quote": "koji D Express isplaćuje pošiljaocu uplatom na tekući račun ili prosleđuje novčanom doznakom",
      "source": "dexpress_ou"
     },
     {
      "topic": "delivery_attempts",
      "text_en": "The number of attempts is not stated in the general terms (August 2026); they mention failed delivery attempts without a count.",
-     "quote": "Nakon neuspelih pokušaja uručenja i1i preusmeravanja",
+     "quote": "Nakon neuspelih pokušaja uručenja ili preusmeravanja",
      "source": "dexpress_ou",
      "not_stated": true
     }
@@ -634,12 +1146,12 @@
      "short_en": "2 days",
      "value": 2,
      "unit": "days",
-     "quote": "Ako primalac nije kod kuće, ostavlja mu se lzveštaj о prispeću pošiljke i pošiljka se od tog momenta čuva naredna 2 dana.",
+     "quote": "Ako primalac nije kod kuće, ostavlja mu se Izveštaj o prispeću pošiljke i pošiljka se od tog momenta čuva naredna 2 dana.",
      "source": "cityexpress_ou",
      "article": "Raspolaganje pošiljkom",
      "extra_quotes": [
       {
-       "quote": "U slučaju da se primalac u pomenutom roku pojavi i zahteva uručenje pošiljke, ista ćе mu biti isporučena bez naplate ležarine, a ukoliko se ne pojavi u predvidenom roku, ista ćе biti vraćena pošiljaocu.",
+       "quote": "U slučaju da se primalac u pomenutom roku pojavi i zahteva uručenje pošiljke, ista će mu biti isporučena bez naplate ležarine, a ukoliko se ne pojavi u predviđenom roku, ista će biti vraćena pošiljaocu.",
        "article": "Raspolaganje pošiljkom"
       }
      ]
@@ -658,7 +1170,7 @@
        "article": "Raspolaganje pošiljkom"
       },
       {
-       "quote": "zadržava pravo potraživanja prema pošiljaocu u iznosu utvrdene poštarine.",
+       "quote": "zadržava pravo potraživanja prema pošiljaocu u iznosu utvrđene poštarine.",
        "article": "Raspolaganje pošiljkom"
       }
      ]
@@ -668,7 +1180,7 @@
      "short_en": "Opened after receipt, with staff present",
      "value": null,
      "unit": null,
-     "quote": "U slučaju da primalac ili ovlašćeno lice prilikom uručenja pošiljke izrazi sumnju zbog oštećenja ili umanjenja sadržine, pošiljku ćе otvoriti primalac nakon potvrdenja prijema, a zaposleni С1ТУ EXPRESS-a ćе prisustvovati komisijskom otvaranju i o tome sačiniti zapisnik.",
+     "quote": "U slučaju da primalac ili ovlašćeno lice prilikom uručenja pošiljke izrazi sumnju zbog oštećenja ili umanjenja sadržine, pošiljku će otvoriti primalac nakon potvrđenja prijema, a zaposleni CITY EXPRESS-a će prisustvovati komisijskom otvaranju i o tome sačiniti zapisnik.",
      "source": "cityexpress_ou",
      "article": "Reklamacije, naknada štete i odgovornost"
     },
@@ -701,7 +1213,7 @@
      "short_en": "60 days from the day after posting",
      "value": 60,
      "unit": "days",
-     "quote": "može podneti reklamaciju u roku od 60 dana u unutrašnjem i u roku od šest meseci u medunarodnom poštanskom saobraćaju, računajući od narednog dana od dana predaje poštanske pošiljke.",
+     "quote": "može podneti reklamaciju u roku od 60 dana u unutrašnjem i u roku od šest meseci u međunarodnom poštanskom saobraćaju, računajući od narednog dana od dana predaje poštanske pošiljke.",
      "source": "cityexpress_ou",
      "article": "Reklamacije, naknada štete i odgovornost",
      "extra_quotes": [
@@ -737,7 +1249,7 @@
        "article": "Zabranjeni predmeti"
       },
       {
-       "quote": "6) žive životinje; 7) predmete čiji је uvoz zabranjen u državi u koju se šalje; 8) druge materije, odnosno predmete čije slanje је zabranjeno drugim propisima.",
+       "quote": "6) žive životinje; 7) predmete čiji je uvoz zabranjen u državi u koju se šalje; 8) druge materije, odnosno predmete čije slanje je zabranjeno drugim propisima.",
        "article": "Zabranjeni predmeti"
       }
      ]
@@ -747,16 +1259,16 @@
      "short_en": "31.5 kg, 60 x 60 x 60 cm",
      "value": 31.5,
      "unit": "kg",
-     "quote": "standardna masa i dimenzije pošiljaka ili svakog pojedinačnog koleta sa ekspres uslugom su: • masa до 31,5 kg, • standardne dimenzije pošiljaka su 60х60х60 ст.",
+     "quote": "Standardna masa i dimenzije pošiljaka ili svakog pojedinačnog koleta sa ekspres uslugom su: • masa do 31,5 kg, • standardne dimenzije pošiljaka su 60x60x60 cm.",
      "source": "cityexpress_ou",
      "article": "Masa i dimenzije pošiljaka",
      "extra_quotes": [
       {
-       "quote": "Preteška pošiljka је pošiljka čije је bar jedno pojedinačno koleto u opsegu mase od 31.5 kg do 50 kg. Glomaznim pošiljkama se smatraju sve pošiljke ili svako pojedinačno koleto, koje prelaze maksimalne dimenzije za standardnu pošiljku.",
+       "quote": "Preteška pošiljka je pošiljka čije je bar jedno pojedinačno koleto u opsegu mase od 31.5 kg do 50 kg. Glomaznim pošiljkama se smatraju sve pošiljke ili svako pojedinačno koleto, koje prelaze maksimalne dimenzije za standardnu pošiljku.",
        "article": "Masa i dimenzije pošiljaka"
       },
       {
-       "quote": "Pod paletnom pošiljkom podrazumeva se registrovana pošiljka koja se sastoji od jednog ili više delova (koleta) složenih na standardnu paletu (120х80 ст), mase od 50 kg do 500 kg i visine do 185 ст (visina pošiljke sa paletom).",
+       "quote": "Pod paletnom pošiljkom podrazumeva se registrovana pošiljka koja se sastoji od jednog ili više delova (koleta) složenih na standardnu paletu (120x80 cm), mase od 50 kg do 500 kg i visine do 185 cm (visina pošiljke sa paletom).",
        "article": "Vrste usluga"
       }
      ]
@@ -766,7 +1278,7 @@
     {
      "topic": "cod_payout_deadline",
      "text_en": "No deadline for paying the collected COD amount (the terms only say City Express must pay it to the account the sender named).",
-     "quote": "dužan da primljeni otkupni iznos po osnovu isporučenih pošiljaka uplaćuje па račun koji je pošiljalac naznačio prilikom predaje pošiljke",
+     "quote": "dužan da primljeni otkupni iznos po osnovu isporučenih pošiljaka uplaćuje na račun koji je pošiljalac naznačio prilikom predaje pošiljke",
      "source": "cityexpress_ou"
     }
    ]
@@ -783,7 +1295,7 @@
      "short_en": "5 working days",
      "value": 5,
      "unit": "working_days",
-     "quote": "pošiljka za koju je ostavijen izveštaj о prispeću pošiljke se može podići na mestu označenom na izveštaju u roku od 5 radnih dana.",
+     "quote": "pošiljka za koju je ostavljen izveštaj o prispeću pošiljke se može podići na mestu označenom na izveštaju u roku od 5 radnih dana.",
      "source": "aks_ou",
      "article": "Raspolaganje pošiljkama i postupak sa neuručenim pošiljkama",
      "extra_quotes": [
@@ -794,11 +1306,11 @@
      ]
     },
     "refused_return": {
-     "answer_en": "Refusal is point 1 on the terms' list of parcels returned to the sender, and points 1, 5 and 7 go back to the sender immediately (the OCR text reads 'tačkamal, 5 i 7'). All registered parcels are subject to storage fee or return postage if AKS is not responsible for the non-delivery.",
+     "answer_en": "Refusal is point 1 on the terms' list of parcels returned to the sender, and points 1, 5 and 7 go back to the sender immediately (the terms print it as 'tačkama1, 5 i 7'). All registered parcels are subject to storage fee or return postage if AKS is not responsible for the non-delivery.",
      "short_en": "Back to the sender immediately",
      "value": null,
      "unit": null,
-     "quote": "U slučajevima pod tačkamal, 5 i 7 pošiljka se odmah vraća pošiljaocu",
+     "quote": "U slučajevima pod tačkama1, 5 i 7 pošiljka se odmah vraća pošiljaocu",
      "source": "aks_ou",
      "article": "Raspolaganje pošiljkama i postupak sa neuručenim pošiljkama",
      "extra_quotes": [
@@ -826,7 +1338,7 @@
      "short_en": "Ten times the postage charged",
      "value": null,
      "unit": null,
-     "quote": "za gubitak i1i potpuno oštećenje registrovane poštanske pošiljke — desetostruki iznos naplaćene poštarine;",
+     "quote": "za gubitak ili potpuno oštećenje registrovane poštanske pošiljke – desetostruki iznos naplaćene poštarine;",
      "source": "aks_ou",
      "article": "Odgovornost i naknada štete"
     },
@@ -840,7 +1352,7 @@
      "article": "Vrste poštanskih pošiljaka; Odgovornost i naknada štete",
      "extra_quotes": [
       {
-       "quote": "1) za gubitak iii potpuno oštećenje vrednosne poštanske pošiljke — iznos označen na pošiljci i iznos naplaćene poštarine za tu pošiljku.",
+       "quote": "1) za gubitak ili potpuno oštećenje vrednosne poštanske pošiljke – iznos označen na pošiljci i iznos naplaćene poštarine za tu pošiljku.",
        "article": "Odgovornost i naknada štete"
       }
      ]
@@ -855,7 +1367,7 @@
      "article": "Reklamacije",
      "extra_quotes": [
       {
-       "quote": "U slučajevima oštećenja i1i umanjenja sadržine poštanske pošiljke korisnik može izjaviti reklamaciju poštanskom operatoru najkasnije narednog radnog dana, od dana uručenja pošiljke.",
+       "quote": "U slučajevima oštećenja ili umanjenja sadržine poštanske pošiljke korisnik može izjaviti reklamaciju poštanskom operatoru najkasnije narednog radnog dana, od dana uručenja pošiljke.",
        "article": "Reklamacije"
       }
      ]
@@ -874,11 +1386,11 @@
        "article": "Predmeti zabranjeni za prenos"
       },
       {
-       "quote": "3) materijale pornografskog i1i erotskog karaktera koji prikazuju seksualnu eksploataciju dece (dečiju pornografiju), odnosno seksualne radnje ljudi koje se odnose na životinje i nekrofiliju;",
+       "quote": "3) materijale pornografskog ili erotskog karaktera koji prikazuju seksualnu eksploataciju dece (dečiju pornografiju), odnosno seksualne radnje ljudi koje se odnose na životinje i nekrofiliju;",
        "article": "Predmeti zabranjeni za prenos"
       },
       {
-       "quote": "4) proizvode i1i supstance koje mogu oštetiti druge poštanske pošiljke i1i poštansku opremu zbog svoje prirode i1i ambalaže, odnosno pakovanja;",
+       "quote": "4) proizvode ili supstance koje mogu oštetiti druge poštanske pošiljke ili poštansku opremu zbog svoje prirode ili ambalaže, odnosno pakovanja;",
        "article": "Predmeti zabranjeni za prenos"
       },
       {
@@ -886,7 +1398,7 @@
        "article": "Predmeti zabranjeni za prenos"
       },
       {
-       "quote": "6) žive životinje; 7) predmete čiji је uvoz zabranjen u državi u koju se šalje; 8) druge materije, odnosno predmete čije slanje je zabranjeno drugim propisima.",
+       "quote": "6) žive životinje; 7) predmete čiji je uvoz zabranjen u državi u koju se šalje; 8) druge materije, odnosno predmete čije slanje je zabranjeno drugim propisima.",
        "article": "Predmeti zabranjeni za prenos"
       }
      ]
@@ -896,16 +1408,16 @@
      "short_en": "31.5 kg, largest side 80 cm",
      "value": 31.5,
      "unit": "kg",
-     "quote": "Standardne pošiljke mogu se sastojati od 1paketa (pošiljke 1/1) mase do 31,5 kg i najveće dimenzije do 80ст i1i su sastavljene od više paketa ( zbirna pošiljka) kod kojih pojedinačni paket ne preiazi navedene dimenzije.",
+     "quote": "Standardne pošiljke mogu se sastojati od 1paketa (pošiljke 1/1) mase do 31,5 kg i najveće dimenzije do 80cm ili su sastavljene od više paketa ( zbirna pošiljka) kod kojih pojedinačni paket ne prelazi navedene dimenzije.",
      "source": "aks_ou",
      "article": "Vrste poštanskih pošiljki prema fizičkim karakteristikama",
      "extra_quotes": [
       {
-       "quote": "ne sme biti veći od tri metra za bilo koju dimenziju i1i četiri metra za zbir dužine",
+       "quote": "ne sme biti veći od tri metra za bilo koju dimenziju ili četiri metra za zbir dužine",
        "article": "Vrste poštanskih pošiljki prema fizičkim karakteristikama"
       },
       {
-       "quote": "istog pošiljaoca za istog primaoca maksimalne mase do 750kg i visine do 1,65 т.",
+       "quote": "istog pošiljaoca za istog primaoca maksimalne mase do 750kg i visine do 1,65 m.",
        "article": "Vrste poštanskih usluga"
       }
      ]
@@ -915,7 +1427,7 @@
     {
      "topic": "cod_payout_deadline",
      "text_en": "No deadline for paying the collected COD amount (the terms only say it is paid to the sender's current account).",
-     "quote": "koji iznos poštanski operator ирlаćије pošiljaocu na tekući račun.",
+     "quote": "koji iznos poštanski operator uplaćuje pošiljaocu na tekući račun.",
      "source": "aks_ou"
     },
     {
@@ -937,7 +1449,7 @@
      "short_en": "3 working days",
      "value": 3,
      "unit": "working_days",
-     "quote": "Nakon neuspelih pokušaja dostave i1i preusmerenja od strane korisnika, pošiljke se čuvaju naredna tri radna dana radi isporuke u Bexexpress poslovnicama i1i paket šopovima, koji se navode u poruci i1i ostavljenom izveštaju о prispeću i pokušaju dostave pošiljke.",
+     "quote": "Nakon neuspelih pokušaja dostave ili preusmerenja od strane korisnika, pošiljke se čuvaju naredna tri radna dana radi isporuke u Bexexpress poslovnicama ili paket šopovima, koji se navode u poruci ili ostavljenom izveštaju o prispeću i pokušaju dostave pošiljke.",
      "source": "bex_ou",
      "article": "13.2"
     },
@@ -946,7 +1458,7 @@
      "short_en": "Returned the next working day",
      "value": null,
      "unit": null,
-     "quote": "Pošiljke iz prethodnog stava, osim pošiljaka kojima je istekao rok čuvanja, vraćaju se narednog radnog dana, po pravilu posle pokušaja pribavljanja podataka i1i instrukcija pošiljaoca",
+     "quote": "Pošiljke iz prethodnog stava, osim pošiljaka kojima je istekao rok čuvanja, vraćaju se narednog radnog dana, po pravilu posle pokušaja pribavljanja podataka ili instrukcija pošiljaoca",
      "source": "bex_ou",
      "article": "13.2, 8.7",
      "extra_quotes": [
@@ -955,11 +1467,11 @@
        "article": "13.2"
       },
       {
-       "quote": "Za registrovane poštanske pošiljke Bexexpress može napiatiti ležarinu, odnosno povratnu poštarinu, ako za njihovo neuručenje nije odgovoran.",
+       "quote": "Za registrovane poštanske pošiljke Bexexpress može naplatiti ležarinu, odnosno povratnu poštarinu, ako za njihovo neuručenje nije odgovoran.",
        "article": "13.2"
       },
       {
-       "quote": "poštarinu рlаćа primalac koji je odbio da primi pošiljku Bexexpress zadržava pravo da iznos dvostruke poštarine za sve izvršene usluge, uključujući i dopunske, potražuje od pošiljaoca prilikom vraćanja pošiljke.",
+       "quote": "poštarinu plaća primalac koji je odbio da primi pošiljku Bexexpress zadržava pravo da iznos dvostruke poštarine za sve izvršene usluge, uključujući i dopunske, potražuje od pošiljaoca prilikom vraćanja pošiljke.",
        "article": "8.7"
       }
      ]
@@ -978,7 +1490,7 @@
      "short_en": "Ten times the postage charged",
      "value": null,
      "unit": null,
-     "quote": "za gubitak i1i potpuno oštećenje registrovane poštanske pošiljke - desetostruki iznos naplaćene poštarine;",
+     "quote": "za gubitak ili potpuno oštećenje registrovane poštanske pošiljke - desetostruki iznos naplaćene poštarine;",
      "source": "bex_ou",
      "article": "17"
     },
@@ -987,7 +1499,7 @@
      "short_en": "Declared value plus postage",
      "value": null,
      "unit": null,
-     "quote": "za gubitak i1i potpuno oštećenje vrednosne poštanske pošiljke - iznos označen na pošiljci i iznos naplaćene poštarine za tu pošiljku;",
+     "quote": "za gubitak ili potpuno oštećenje vrednosne poštanske pošiljke - iznos označen na pošiljci i iznos naplaćene poštarine za tu pošiljku;",
      "source": "bex_ou",
      "article": "17"
     },
@@ -1001,7 +1513,7 @@
      "article": "16",
      "extra_quotes": [
       {
-       "quote": "U slučajevima oštećenja i1i umanjenja sadržine poštanske pošiljke korisnik može izjaviti rekiamaciju pri prijemu pošiljke odnosno najkasnije narednog radnog dana od dana uručenja pošiljke.",
+       "quote": "U slučajevima oštećenja ili umanjenja sadržine poštanske pošiljke korisnik može izjaviti reklamaciju pri prijemu pošiljke odnosno najkasnije narednog radnog dana od dana uručenja pošiljke.",
        "article": "16"
       }
      ]
@@ -1011,7 +1523,7 @@
      "short_en": "Dangerous and harmful substances, and more",
      "value": null,
      "unit": null,
-     "quote": "Preko Bexexpress-a zabranjeno je slanje poštanskih pošiljaka koje sadrže: 1) opasne i štetne materije, i<ao i predmete 1<oji mogu ugroziti zdravlje i život ljudi i oštetiti druge poštanske pošiljke,",
+     "quote": "Preko Bexexpress-a zabranjeno je slanje poštanskih pošiljaka koje sadrže: 1) opasne i štetne materije, kao i predmete koji mogu ugroziti zdravlje i život ljudi i oštetiti druge poštanske pošiljke,",
      "source": "bex_ou",
      "article": "11",
      "extra_quotes": [
@@ -1020,11 +1532,11 @@
        "article": "11"
       },
       {
-       "quote": "3) materijale pornografskog i1i erotskog karaktera koji prikazuju seksualnu ekspioataciju dece (dečiju pornografiju), odnosno seksualne radnje ljudi koje se odnose na životinje i nekrofiliju;",
+       "quote": "3) materijale pornografskog ili erotskog karaktera koji prikazuju seksualnu eksploataciju dece (dečiju pornografiju), odnosno seksualne radnje ljudi koje se odnose na životinje i nekrofiliju;",
        "article": "11"
       },
       {
-       "quote": "4) proizvode i1i supstance koje mogu oštetiti druge poštanske pošiljke i1i poštansku opremu zbog svoje prirode i1i ambalaže, odnosno pakovanja;",
+       "quote": "4) proizvode ili supstance koje mogu oštetiti druge poštanske pošiljke ili poštansku opremu zbog svoje prirode ili ambalaže, odnosno pakovanja;",
        "article": "11"
       },
       {
@@ -1032,7 +1544,7 @@
        "article": "11"
       },
       {
-       "quote": "6) žive životinje; 7) predmete čiji је uvoz zabranjen u državi u koju se šalje; 8) druge materije, odnosno predmete čije slanje је zabranjeno drugim propisima.",
+       "quote": "6) žive životinje; 7) predmete čiji je uvoz zabranjen u državi u koju se šalje; 8) druge materije, odnosno predmete čije slanje je zabranjeno drugim propisima.",
        "article": "11"
       }
      ]
@@ -1042,16 +1554,16 @@
      "short_en": "31.5 kg, largest side 80 cm",
      "value": 31.5,
      "unit": "kg",
-     "quote": "Po pravilu, standardne pošiljke koje se ne sastoje iz koleta (pošiljke 1/1) imaju masu do 31,5 kg i najveća dimenzija ne prelazi 8Ocm",
+     "quote": "Po pravilu, standardne pošiljke koje se ne sastoje iz koleta (pošiljke 1/1) imaju masu do 31,5 kg i najveća dimenzija ne prelazi 80cm",
      "source": "bex_ou",
      "article": "6.2, 7",
      "extra_quotes": [
       {
-       "quote": "Maksimalna dimenzija nestandardne pošiljke ne sme biti veća od Зт za bilo koju dimenziju i 4т za zbir",
+       "quote": "Maksimalna dimenzija nestandardne pošiljke ne sme biti veća od 3m za bilo koju dimenziju i 4m za zbir",
        "article": "7"
       },
       {
-       "quote": "složenih na ravnu euro paletu dimenzija 120х80ст, maksimalne visine do 160ст i mase do 800kg.",
+       "quote": "složenih na ravnu euro paletu dimenzija 120x80cm, maksimalne visine do 160cm i mase do 800kg.",
        "article": "7"
       }
      ]
@@ -1061,13 +1573,13 @@
     {
      "topic": "cod_payout_deadline",
      "text_en": "No deadline for paying the collected COD amount (the terms only say Bexexpress pays it to the sender's current account).",
-     "quote": "pošiljalac i koji Bexexpress ирlаćије pošiljaocu na tekući račun.",
+     "quote": "pošiljalac i koji Bexexpress uplaćuje pošiljaocu na tekući račun.",
      "source": "bex_ou"
     },
     {
      "topic": "delivery_attempts",
      "text_en": "The number of attempts is not stated in the general terms (November 2025); an SMS or Viber notice follows a failed attempt, without a count.",
-     "quote": "U slučaju neuspele dostave registrovane poštanske pošiljke Bexexpress šalje 5MS i1i Viber poruku primaocu",
+     "quote": "U slučaju neuspele dostave registrovane poštanske pošiljke Bexexpress šalje SMS ili Viber poruku primaocu",
      "source": "bex_ou",
      "not_stated": true
     }

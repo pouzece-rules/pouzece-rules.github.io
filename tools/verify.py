@@ -4,9 +4,11 @@ By default it downloads every source again from its URL (full TLS check; the reg
 does not send its intermediate certificate, so the one it chains to is bundled in tools/ca).
 With --sources DIR it reads local copies instead, laid out as <carrier>/<file name from the URL>.
 For every quote (main, extra_quotes, gap quotes, doc_date_quote): whitespace-collapsed exact match in its own
-source; also lists every other source that contains it. Checks value presence, quote length, sha256, and that
+source's printed text, which is the document's text layer with the misreadings rules.json lists under that source
+(layer_fixes, each read by eye against the printed page) replaced where they stand as a whole word or phrase; a listed
+misreading the layer does not hold fails. Also lists every other source that contains the quote. Checks value presence, quote length, sha256, and that
 every number in a rule's answer_en and short_en (and in a gap's text) appears in that rule's (or gap's) own quotes
-or value, read as OCR writes it (8Ocm, 31,5, 1,65, 100.000). Each gap names a topic whose rule is null, and each
+or value, read as Serbian writes it (31,5, 1,65, 100.000). Each gap names a topic whose rule is null, and each
 null rule has exactly one gap.
 An answer or gap that says the terms give no figure ("not stated", "no number") must carry not_stated, and
 then the whole document is searched for that figure: for delivery attempts, a count written in digits or in
@@ -118,6 +120,16 @@ def local_copy(url):
         raise FileNotFoundError(f"no local copy of {url} in {ARGS.sources}")
     return open(sorted(found)[0], "rb").read()
 
+def printed(src, layer, fixes):
+    """The document's printed text: its text layer with each listed misreading replaced where it
+    stands as a whole word or phrase, in the listed order, as tools/build_rules.py does."""
+    for fix in fixes:
+        pattern = re.compile(r"(?<!\w)" + re.escape(fix["layer"]) + r"(?!\w)")
+        layer, count = pattern.subn(lambda match: fix["print"], layer)
+        if not count:
+            fails.append(f"source {src}: listed misreading {fix['layer']!r} is not in the text layer")
+    return layer
+
 def text_of(raw, kind):
     if kind == "html":
         page = raw.decode("utf-8", "replace")
@@ -142,7 +154,7 @@ for k, s in d["sources"].items():
             notes.append(f"source {k}: page markup changed since the snapshot, quotes still checked")
         else:
             fails.append(f"sha256 mismatch {k}: the document is no longer the one recorded")
-    texts[k] = text_of(raw, s["kind"])
+    texts[k] = printed(k, text_of(raw, s["kind"]), s.get("layer_fixes") or [])
 
 
 
@@ -187,11 +199,10 @@ def english_numbers(text):
     return [float(m.replace(",", "")) for m in re.findall(r"\d+(?:[.,]\d+)*", text)]
 
 def quote_numbers(text):
-    """Every number a quote can be read as. OCR writes a zero as the letter O next to a digit
-    ("8Ocm"), and Serbian writes "31,5", "1,65" and "100.000", so each match gives each reading."""
-    cleaned = re.sub(r"(?<=\d)[OoО]|[OoО](?=\d)", "0", text)
+    """Every number a quote can be read as. Serbian writes "31,5", "1,65" and "100.000", so each
+    match gives each reading."""
     found = set()
-    for m in re.findall(r"\d+(?:[.,]\d+)*", cleaned):
+    for m in re.findall(r"\d+(?:[.,]\d+)*", text):
         for reading in (m.replace(",", "."), re.sub(r"[.,]", "", m), m.replace(".", "").replace(",", ".")):
             try:
                 found.add(float(reading))

@@ -4,6 +4,7 @@
 // no answer holds a number its quotes do not.
 // Run: node --test "tests/*.test.mjs"
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { App, readNode } from "./site_harness.mjs";
@@ -11,7 +12,7 @@ import { CARRIERS, SOURCES, TOPICS } from "../data/rules.js";
 import {
   CARRIER_IDS, NOT_PUBLISHED, TOPIC_IDS, compareTopic, getCarrierRules, parseRuleHash, ruleCell, ruleLink,
 } from "../js/catalog.js";
-import { checkData, quoteNumbers, ruleQuotes, unbackedNumbers } from "../js/data-checks.js";
+import { checkData, misreadWords, quoteNumbers, ruleQuotes, unbackedNumbers } from "../js/data-checks.js";
 
 const RULES = JSON.parse(await readFile(new URL("../data/rules.json", import.meta.url), "utf8"));
 
@@ -201,10 +202,45 @@ test("a carrier or topic the site does not have is refused with the lists it has
   assert.equal(compareTopic({ topic: "price" }).ok, false);
 });
 
+test("every quote is the printed text: no text-layer misreading is left, in either alphabet", () => {
+  const LAYER_FIXES = JSON.parse(readFileSync(new URL("../tools/layer_fixes.json", import.meta.url), "utf8")).sources;
+  // rules.json carries the misreadings it put right under each source, as tools/layer_fixes.json lists them.
+  for (const [id, source] of Object.entries(RULES.sources)) {
+    assert.deepEqual(source.layer_fixes || [], LAYER_FIXES[id] || [], id);
+  }
+  assert.ok(Object.values(LAYER_FIXES).flat().length > 0);
+  // The detector catches each kind of misreading the layer makes, and passes the printed words.
+  assert.deepEqual(misreadWords("za gubitak i1i potpuno oštećenje"), ["i1i"]);
+  assert.deepEqual(misreadWords("elektronske pošte iii ostavljenim"), ["iii"]);
+  assert.deepEqual(misreadWords("Nakon uručenja ili preusmeravanja ро zahtevu"), ["ро"]);
+  assert.deepEqual(misreadWords("у следећuм случајевима"), ["следећuм"]);
+  assert.deepEqual(misreadWords("поштанском cao6paћaja, ако"), ["cao6paћaja"]);
+  assert.deepEqual(misreadWords("поштанском saobraćaju, ако за њихово неуручење"), ["saobraćaju"]);
+  assert.deepEqual(misreadWords("opasne materije, i<ao i predmete"), ["i<ao"]);
+  assert.deepEqual(misreadWords("najveća dimenzija ne prelazi 8Ocm"), ["8Ocm"]);
+  assert.deepEqual(misreadWords("износи 20 kg, а димензије 60x50x50 cm и 3000 mm"), []);
+  assert.deepEqual(misreadWords("od 1paketa (pošiljke 1/1) mase do 31,5 kg i 120x80cm"), []);
+  // Every quote in the data is clean, and checkData refuses one that is not, in both directions.
+  assert.deepEqual(checkData(RULES).filter((problem) => problem.includes("misreading")), []);
+  const broken = structuredClone(RULES);
+  const dx = broken.carriers.find((carrier) => carrier.id === "d_express").rules.liability_no_declared_value;
+  dx.quote = dx.quote.replace("ili", "i1i");
+  const pe = broken.carriers.find((carrier) => carrier.id === "post_express").rules.recipient_inspection;
+  pe.quote = pe.quote.replace("затворене", "затвoрене");
+  const city = broken.carriers.find((carrier) => carrier.id === "city_express").rules.storage_period;
+  city.quote = city.quote.replace(" o ", " о ");
+  const problems = checkData(broken).filter((problem) => problem.includes("misreading"));
+  assert.deepEqual(problems, [
+    "post_express: recipient_inspection quote keeps text-layer misreadings: затвoрене",
+    "d_express: liability_no_declared_value quote keeps text-layer misreadings: i1i",
+    "city_express: storage_period quote keeps text-layer misreadings: о",
+  ]);
+});
+
 test("no answer can hold a number its rule's quotes and value do not", () => {
   // Every number in the real answers has a source (checked in checkData above).
   const bex = jsonCarrier("bex").rules.max_dimensions_weight;
-  // The OCR text writes 80 as "8Ocm" and 31.5 as "31,5".
+  // The page prints 80 as "80cm" and 31.5 as "31,5".
   assert.ok(quoteNumbers(bex.quote).has(80));
   assert.ok(quoteNumbers(bex.quote).has(31.5));
   assert.deepEqual(unbackedNumbers("31.5 kg, largest side 80 cm", ruleQuotes(bex), bex.value), []);

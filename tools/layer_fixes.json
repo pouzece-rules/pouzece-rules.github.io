@@ -1,0 +1,517 @@
+{
+ "about": "Words the scanned documents' OCR text layer misreads, each read by eye against the printed page. Every quote is the printed text: the text layer with these replacements applied, in order, wherever the layer text stands as a whole word or phrase (not inside a longer word). 'where' names the page of the PDF (1-based) or 'throughout' for a misreading the layer repeats on many pages.",
+ "sources": {
+  "posta_ou_izvan_upu": [
+   {
+    "layer": "могућuости",
+    "print": "могућности",
+    "where": "p. 16"
+   },
+   {
+    "layer": "Пеуручена",
+    "print": "Неуручена",
+    "where": "p. 17"
+   },
+   {
+    "layer": "поштанскик",
+    "print": "поштанских",
+    "where": "p. 17"
+   },
+   {
+    "layer": "примапац",
+    "print": "прималац",
+    "where": "p. 10"
+   },
+   {
+    "layer": "еротсiсог",
+    "print": "еротског",
+    "where": "p. 10"
+   },
+   {
+    "layer": "новад,",
+    "print": "новац,",
+    "where": "p. 10"
+   },
+   {
+    "layer": "метале u вредне",
+    "print": "метале и вредне",
+    "where": "p. 10"
+   },
+   {
+    "layer": "б) живе животиње, осим",
+    "print": "6) живе животиње, осим",
+    "where": "p. 10"
+   },
+   {
+    "layer": "cao6paћajy",
+    "print": "саобраћају",
+    "where": "throughout"
+   },
+   {
+    "layer": "чиј и ј е",
+    "print": "чији је",
+    "where": "p. 10"
+   },
+   {
+    "layer": "кој у се",
+    "print": "коју се",
+    "where": "p. 10"
+   },
+   {
+    "layer": "слањеје",
+    "print": "слање је",
+    "where": "p. 10"
+   },
+   {
+    "layer": "сутра\", „Данас за сутра-испорука у пошти\" и„Данас за данас\", док за услуге „Данас за сутра- испорука на пакетомату\" и„Данас за одмах\"",
+    "print": "сутра”, „Данас за сутра-испорука у пошти” и „Данас за данас”, док за услуге „Данас за сутра-испорука на пакетомату” и „Данас за одмах”",
+    "where": "p. 20"
+   },
+   {
+    "layer": "„Данас за сутра\", „Данас за сутра- испорука у пошти\" и„Данас за данас\" примају",
+    "print": "„Данас за сутра”, „Данас за сутра-испорука у пошти” и „Данас за данас” примају",
+    "where": "p. 20"
+   },
+   {
+    "layer": "могуЬности",
+    "print": "могућности",
+    "where": "p. 20"
+   },
+   {
+    "layer": "60х50х50 ст изузев",
+    "print": "60x50x50 cm изузев",
+    "where": "p. 20"
+   },
+   {
+    "layer": "u обима",
+    "print": "и обима",
+    "where": "p. 20"
+   },
+   {
+    "layer": "300 ст,",
+    "print": "300 cm,",
+    "where": "p. 20"
+   },
+   {
+    "layer": "до. 150 ст.",
+    "print": "до 150 cm.",
+    "where": "p. 20"
+   },
+   {
+    "layer": "дана — за Пост",
+    "print": "дана – за Пост",
+    "where": "p. 26"
+   },
+   {
+    "layer": "из овин општих",
+    "print": "из ових општих",
+    "where": "p. 26"
+   },
+   {
+    "layer": "рока предвиђеног. за чување",
+    "print": "рока предвиђеног за чување",
+    "where": "p. 26"
+   },
+   {
+    "layer": "њиково",
+    "print": "њихово",
+    "where": "p. 27"
+   },
+   {
+    "layer": "већu",
+    "print": "већи",
+    "where": "p. 25"
+   },
+   {
+    "layer": "кадаје",
+    "print": "када је",
+    "where": "p. 27"
+   }
+  ],
+  "posta_ou_upu": [
+   {
+    "layer": "највеffа",
+    "print": "највећа",
+    "where": "p. 19"
+   },
+   {
+    "layer": "cao6paћajy",
+    "print": "саобраћају",
+    "where": "throughout"
+   },
+   {
+    "layer": "cao6paћaja",
+    "print": "саобраћаја",
+    "where": "throughout"
+   },
+   {
+    "layer": "пријемује",
+    "print": "пријему је",
+    "where": "p. 19"
+   },
+   {
+    "layer": "ц унутрашњем",
+    "print": "У унутрашњем",
+    "where": "p. 19"
+   },
+   {
+    "layer": "3000 шт,",
+    "print": "3000 mm,",
+    "where": "p. 19"
+   },
+   {
+    "layer": "1500 тт,",
+    "print": "1500 mm,",
+    "where": "p. 19"
+   },
+   {
+    "layer": "враТiене",
+    "print": "враћене",
+    "where": "p. 28"
+   },
+   {
+    "layer": "наплаћуј е",
+    "print": "наплаћује",
+    "where": "p. 28"
+   },
+   {
+    "layer": "б) живе животиње;",
+    "print": "6) живе животиње;",
+    "where": "p. 35"
+   },
+   {
+    "layer": "слањеје",
+    "print": "слање је",
+    "where": "p. 35"
+   },
+   {
+    "layer": "зактев",
+    "print": "захтев",
+    "where": "p. 40"
+   },
+   {
+    "layer": "пуномоћuику",
+    "print": "пуномоћнику",
+    "where": "p. 40"
+   },
+   {
+    "layer": "којаје",
+    "print": "која је",
+    "where": "p. 42"
+   },
+   {
+    "layer": "следећuм",
+    "print": "следећим",
+    "where": "p. 42"
+   },
+   {
+    "layer": "рачунајуriи",
+    "print": "рачунајући",
+    "where": "p. 47"
+   }
+  ],
+  "dexpress_ou": [
+   {
+    "layer": "i1i",
+    "print": "ili",
+    "where": "throughout"
+   },
+   {
+    "layer": "iii",
+    "print": "ili",
+    "where": "throughout"
+   },
+   {
+    "layer": "ро",
+    "print": "po",
+    "where": "throughout (Cyrillic р and о)"
+   },
+   {
+    "layer": "је",
+    "print": "je",
+    "where": "throughout (Cyrillic ј and е)"
+   },
+   {
+    "layer": "о",
+    "print": "o",
+    "where": "throughout (Cyrillic о)"
+   },
+   {
+    "layer": "posiovnicama",
+    "print": "poslovnicama",
+    "where": "p. 19"
+   },
+   {
+    "layer": "sMs",
+    "print": "SMS",
+    "where": "p. 19"
+   },
+   {
+    "layer": "rekiamacija",
+    "print": "reklamacija",
+    "where": "p. 24"
+   },
+   {
+    "layer": "RepubIike",
+    "print": "Republike",
+    "where": "p. 15"
+   },
+   {
+    "layer": "zdravije",
+    "print": "zdravlje",
+    "where": "p. 15"
+   },
+   {
+    "layer": "ириćије",
+    "print": "upućuje",
+    "where": "p. 15"
+   },
+   {
+    "layer": "80 ст",
+    "print": "80 cm",
+    "where": "p. 7"
+   },
+   {
+    "layer": "prosieđuje",
+    "print": "prosleđuje",
+    "where": "p. 7"
+   },
+   {
+    "layer": "3 т;",
+    "print": "3 m;",
+    "where": "p. 8"
+   },
+   {
+    "layer": "4 т.",
+    "print": "4 m.",
+    "where": "p. 8"
+   }
+  ],
+  "cityexpress_ou": [
+   {
+    "layer": "Мај 2026",
+    "print": "Maj 2026",
+    "where": "p. 11"
+   },
+   {
+    "layer": "је",
+    "print": "je",
+    "where": "throughout (Cyrillic ј and е)"
+   },
+   {
+    "layer": "ćе",
+    "print": "će",
+    "where": "throughout (Cyrillic е)"
+   },
+   {
+    "layer": "о",
+    "print": "o",
+    "where": "throughout (Cyrillic о)"
+   },
+   {
+    "layer": "до",
+    "print": "do",
+    "where": "throughout (Cyrillic д and о)"
+   },
+   {
+    "layer": "па",
+    "print": "na",
+    "where": "throughout (Cyrillic п and а)"
+   },
+   {
+    "layer": "standardna masa i dimenzije",
+    "print": "Standardna masa i dimenzije",
+    "where": "p. 2"
+   },
+   {
+    "layer": "60х60х60 ст.",
+    "print": "60x60x60 cm.",
+    "where": "p. 2"
+   },
+   {
+    "layer": "(120х80 ст)",
+    "print": "(120x80 cm)",
+    "where": "p. 3"
+   },
+   {
+    "layer": "185 ст",
+    "print": "185 cm",
+    "where": "p. 3"
+   },
+   {
+    "layer": "lzveštaj",
+    "print": "Izveštaj",
+    "where": "p. 7"
+   },
+   {
+    "layer": "predvidenom",
+    "print": "predviđenom",
+    "where": "p. 7"
+   },
+   {
+    "layer": "utvrdene",
+    "print": "utvrđene",
+    "where": "p. 7"
+   },
+   {
+    "layer": "medunarodnom",
+    "print": "međunarodnom",
+    "where": "p. 8"
+   },
+   {
+    "layer": "potvrdenja",
+    "print": "potvrđenja",
+    "where": "p. 10"
+   },
+   {
+    "layer": "С1ТУ",
+    "print": "CITY",
+    "where": "p. 10"
+   }
+  ],
+  "aks_ou": [
+   {
+    "layer": "i1i",
+    "print": "ili",
+    "where": "throughout"
+   },
+   {
+    "layer": "iii",
+    "print": "ili",
+    "where": "throughout"
+   },
+   {
+    "layer": "о",
+    "print": "o",
+    "where": "throughout (Cyrillic о)"
+   },
+   {
+    "layer": "је",
+    "print": "je",
+    "where": "throughout (Cyrillic ј and е)"
+   },
+   {
+    "layer": "pošiljke — desetostruki",
+    "print": "pošiljke – desetostruki",
+    "where": "p. 19"
+   },
+   {
+    "layer": "pošiljke — iznos označen",
+    "print": "pošiljke – iznos označen",
+    "where": "p. 19"
+   },
+   {
+    "layer": "1,65 т.",
+    "print": "1,65 m.",
+    "where": "p. 3"
+   },
+   {
+    "layer": "ирlаćије",
+    "print": "uplaćuje",
+    "where": "p. 4"
+   },
+   {
+    "layer": "80ст",
+    "print": "80cm",
+    "where": "p. 5"
+   },
+   {
+    "layer": "preiazi",
+    "print": "prelazi",
+    "where": "p. 5"
+   },
+   {
+    "layer": "ostavijen",
+    "print": "ostavljen",
+    "where": "p. 13"
+   },
+   {
+    "layer": "tačkamal,",
+    "print": "tačkama1,",
+    "where": "p. 13"
+   }
+  ],
+  "bex_ou": [
+   {
+    "layer": "i1i",
+    "print": "ili",
+    "where": "throughout"
+   },
+   {
+    "layer": "је",
+    "print": "je",
+    "where": "throughout (Cyrillic ј and е)"
+   },
+   {
+    "layer": "о",
+    "print": "o",
+    "where": "throughout (Cyrillic о)"
+   },
+   {
+    "layer": "ирlаćије",
+    "print": "uplaćuje",
+    "where": "p. 8"
+   },
+   {
+    "layer": "8Ocm",
+    "print": "80cm",
+    "where": "p. 9"
+   },
+   {
+    "layer": "Зт",
+    "print": "3m",
+    "where": "p. 9"
+   },
+   {
+    "layer": "4т",
+    "print": "4m",
+    "where": "p. 9"
+   },
+   {
+    "layer": "120х80ст,",
+    "print": "120x80cm,",
+    "where": "p. 10"
+   },
+   {
+    "layer": "160ст",
+    "print": "160cm",
+    "where": "p. 10"
+   },
+   {
+    "layer": "рlаćа",
+    "print": "plaća",
+    "where": "p. 12"
+   },
+   {
+    "layer": "i<ao",
+    "print": "kao",
+    "where": "p. 15"
+   },
+   {
+    "layer": "1<oji",
+    "print": "koji",
+    "where": "p. 15"
+   },
+   {
+    "layer": "ekspioataciju",
+    "print": "eksploataciju",
+    "where": "p. 16"
+   },
+   {
+    "layer": "5MS",
+    "print": "SMS",
+    "where": "p. 17"
+   },
+   {
+    "layer": "napiatiti",
+    "print": "naplatiti",
+    "where": "p. 19"
+   },
+   {
+    "layer": "rekiamaciju",
+    "print": "reklamaciju",
+    "where": "p. 23"
+   }
+  ]
+ }
+}

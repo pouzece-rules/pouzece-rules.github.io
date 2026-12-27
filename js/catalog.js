@@ -13,8 +13,8 @@ export const TOPIC_IDS = Object.freeze(TOPICS.map((topic) => topic.id));
 /** What the page and the results say for a topic a carrier's terms do not cover. */
 export const NOT_PUBLISHED = "Not published in the general terms";
 
-/** How the quotes were taken, which explains their spelling. */
-export const QUOTE_NOTE = "Each quote is copied exactly from the document's text layer. The documents are scanned, so the text comes from OCR and keeps its errors, such as a Latin letter inside a Cyrillic word. Search the PDF for a few words of the quote to find it.";
+/** How the quotes were taken: the printed wording, not the OCR text layer. */
+export const QUOTE_NOTE = "Each quote is the document's printed wording, read by eye against the scanned page. The scans' OCR text layer misreads some words, such as \"i1i\" for \"ili\"; rules.json lists every word put right, with its page. Search the PDF for a few words of the quote to find it.";
 
 /** What every result says about what the rules are and are not. */
 export const SCOPE_NOTE = "These are the general terms each carrier filed with the regulator (RATEL). A contract with the carrier can set other terms.";

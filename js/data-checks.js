@@ -3,6 +3,9 @@
 // quote, a gap without its topic, or an answer with a number the document does not have.
 // tools/verify.py makes the same number check against the documents themselves, and for an
 // answer that says the terms give no figure, it searches the whole document for one.
+// Quotes are the documents' printed text; checkData also refuses a quote that still holds a
+// misreading of the scanned text layer, such as "i1i" for "ili" or a word with letters of both
+// alphabets, in either direction.
 
 /** Words that say an answer gives no figure for its topic; such an answer needs not_stated. */
 export const NEGATIVE = /\bnot stated\b|\bno (?:general )?number\b|\bset no\b|\bis not given\b|\bnone given\b/i;
@@ -34,17 +37,15 @@ export function englishNumbers(text) {
 }
 
 /**
- * Every number a quote can be read as. OCR text writes a zero as the letter O next to a
- * digit, such as "8Ocm", and Serbian writes "31,5", "1,65" and "100.000", so each match
- * gives every reading: comma as decimal point, and dots or commas as thousands separators.
+ * Every number a quote can be read as. Serbian writes "31,5", "1,65" and "100.000", so each
+ * match gives every reading: comma as decimal point, and dots or commas as thousands separators.
  *
  * :param text: A quote from the document.
  * :return: A set of numbers.
  */
 export function quoteNumbers(text) {
-  const cleaned = String(text).replace(/(?<=\d)[OoО]|[OoО](?=\d)/g, "0");
   const found = new Set();
-  for (const match of cleaned.matchAll(/\d+(?:[.,]\d+)*/g)) {
+  for (const match of String(text).matchAll(/\d+(?:[.,]\d+)*/g)) {
     const raw = match[0];
     for (const reading of [raw.replace(/,/g, "."), raw.replace(/[.,]/g, ""), raw.replace(/\./g, "").replace(/,/g, ".")]) {
       const value = Number(reading);
@@ -77,6 +78,38 @@ export function unbackedNumbers(text, quotes, value = null) {
   return englishNumbers(text).filter((number) => !backed.has(number));
 }
 
+const CYRILLIC = /[\u0400-\u04ff]/;
+const LATIN = /[a-zčćšžđ]/i;
+/** Latin words a Cyrillic document prints: units and sizes such as "20 kg" and "60x50x50 cm". */
+const LATIN_IN_CYRILLIC = /^\d*(?:kg|cm|mm|m)$|^\d+(?:x\d+)+(?:cm|mm)?$/;
+
+/**
+ * The words of a quote that the scanned text layer misread and the printed page does not
+ * have: a word with letters of both alphabets ("следећuм"), a Latin word in a Cyrillic quote
+ * or a Cyrillic word in a Latin one ("ро" for "po"), a digit or bracket among letters ("i1i",
+ * "i<ao", "I(oja"), a semicolon inside a number ("100;00"), the letter O beside a digit ("8Ocm"), and "iii" for "ili".
+ *
+ * :param quote: A quote.
+ * :return: The misread words; empty for a clean quote.
+ */
+export function misreadWords(quote) {
+  const text = String(quote);
+  // Each word without the punctuation around it ("(lomljivom)," is "lomljivom").
+  const words = text.split(/\s+/).map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""));
+  // The quote's alphabet, from its words other than units and sizes ("до 2 kg" is Cyrillic).
+  const letters = words.filter((word) => !LATIN_IN_CYRILLIC.test(word)).join(" ");
+  const cyrillic = (letters.match(/[\u0400-\u04ff]/g) || []).length > (letters.match(/[a-zčćšžđ]/gi) || []).length;
+  return words.filter((word) => {
+    if (!word) {
+      return false;
+    }
+    const mixed = CYRILLIC.test(word) && LATIN.test(word);
+    const foreign = cyrillic ? LATIN.test(word) && !LATIN_IN_CYRILLIC.test(word) : CYRILLIC.test(word);
+    const digitAmongLetters = /(?![xX])\p{L}\d+(?![xX])\p{L}/u.test(word) || /\d[OoО]|^[OoО]\d/.test(word) || /[<>()]|\d;\d/.test(word);
+    return mixed || foreign || digitAmongLetters || word === "iii";
+  });
+}
+
 /**
  * Every quote of a published rule, the main one first.
  *
@@ -98,6 +131,16 @@ export function ruleQuotes(rule) {
 export function checkData(data) {
   const problems = [];
   const topics = Object.keys(data.topics);
+  for (const [id, source] of Object.entries(data.sources)) {
+    if (source.doc_date_quote && misreadWords(source.doc_date_quote).length) {
+      problems.push(`source ${id}: doc_date_quote keeps text-layer misreadings: ${misreadWords(source.doc_date_quote).join(", ")}`);
+    }
+    for (const fix of source.layer_fixes || []) {
+      if (!fix.layer || !fix.print || !fix.where || fix.layer === fix.print) {
+        problems.push(`source ${id}: a layer_fixes entry needs layer, print and where, and print must differ from layer`);
+      }
+    }
+  }
   for (const carrier of data.carriers) {
     if (!data.sources[carrier.source_main]) {
       problems.push(`${carrier.id}: source_main ${carrier.source_main} is not in sources`);
@@ -123,6 +166,11 @@ export function checkData(data) {
         }
       }
       const gapQuotes = [...(gap.quote ? [gap.quote] : []), ...(gap.extra_quotes || []).map((extra) => extra.quote)];
+      for (const quote of gapQuotes) {
+        if (misreadWords(quote).length) {
+          problems.push(`${carrier.id}: gap for ${gap.topic} quote keeps text-layer misreadings: ${misreadWords(quote).join(", ")}`);
+        }
+      }
       const unbacked = unbackedNumbers(gap.text_en, backingQuotes(data, gap, gapQuotes, carrier.source_main));
       if (unbacked.length) {
         problems.push(`${carrier.id}: gap for ${gap.topic} has numbers no quote holds: ${unbacked.join(", ")}`);
@@ -151,6 +199,11 @@ export function checkData(data) {
       for (const extra of rule.extra_quotes || []) {
         if (extra.source && (!data.sources[extra.source] || !data.sources[extra.source].url)) {
           problems.push(`${carrier.id}: ${topic} quote source ${extra.source} has no url`);
+        }
+      }
+      for (const quote of ruleQuotes(rule)) {
+        if (misreadWords(quote).length) {
+          problems.push(`${carrier.id}: ${topic} quote keeps text-layer misreadings: ${misreadWords(quote).join(", ")}`);
         }
       }
       for (const field of ["answer_en", "short_en"]) {
