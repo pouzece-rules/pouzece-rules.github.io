@@ -286,8 +286,19 @@ export class RulesPage {
       return { main, wording: [this.quoteFigure(cell.quote, null), this.sourceMeta(cell.source)], label: "What the terms say instead" };
     }
     main.push(el("p", "rule-answer", cell.answer));
-    const wording = [{ quote: cell.quote, article: cell.article }, ...cell.extraQuotes].map((item) => this.quoteFigure(item.quote, item.article));
-    wording.push(this.sourceMeta(cell.source));
+    // Each document's quotes, then that document: the rule's own first, then any other one.
+    const groups = new Map([[cell.source.id, { source: cell.source, quotes: [{ quote: cell.quote, article: cell.article }] }]]);
+    for (const extra of cell.extraQuotes) {
+      const source = extra.source || cell.source;
+      if (!groups.has(source.id)) {
+        groups.set(source.id, { source, quotes: [] });
+      }
+      groups.get(source.id).quotes.push(extra);
+    }
+    const wording = [];
+    for (const group of groups.values()) {
+      wording.push(...group.quotes.map((item) => this.quoteFigure(item.quote, item.article)), this.sourceMeta(group.source));
+    }
     return { main, wording, label: "Exact wording" };
   }
 
@@ -473,6 +484,11 @@ export class RulesPage {
         for (const rule of Object.values(carrier.rules)) {
           if (rule) {
             ids.add(rule.source);
+            for (const extra of rule.extra_quotes || []) {
+              if (extra.source) {
+                ids.add(extra.source);
+              }
+            }
           }
         }
         for (const id of ids) {

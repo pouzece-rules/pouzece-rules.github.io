@@ -73,6 +73,16 @@ function assertCellMatchesData(cell) {
   assert.equal(cell.quote, rule.quote);
   assert.ok(cell.quote.length > 0);
   assert.deepEqual(cell.extraQuotes.map((extra) => extra.quote), quotesOf(rule).slice(1));
+  // A quote from another document names that document; one from the rule's own names none.
+  (rule.extra_quotes || []).forEach((extra, index) => {
+    const named = cell.extraQuotes[index].source;
+    if (extra.source && extra.source !== rule.source) {
+      assert.equal(named.url, RULES.sources[extra.source].url, `${cell.carrierId}/${cell.topic} quote ${index + 1}`);
+      assert.equal(named.title, RULES.sources[extra.source].title);
+    } else {
+      assert.equal(named, undefined);
+    }
+  });
   assert.equal(cell.article, rule.article);
   assert.equal(cell.answer, rule.answer_en);
   assert.equal(cell.short, rule.short_en);
@@ -294,14 +304,43 @@ test("the one-topic view shows every carrier's rule with its quotes and document
 });
 
 test("the sources list each carrier's document with its date as printed, and the hero states the payout gap", () => {
-  const rows = document.getElementById("sources-rows").children;
-  assert.equal(rows.length, CARRIER_IDS.length);
-  for (const [index, carrierId] of CARRIER_IDS.entries()) {
-    const source = RULES.sources[jsonCarrier(carrierId).source_main];
-    const row = readNode(rows[index]);
-    assert.ok(row.hrefs.includes(source.url));
-    assert.ok(row.texts.includes(source.doc_date_quote || "No clear date"));
-  }
+  const rows = [...document.getElementById("sources-rows").children].map(readNode);
+  // Each carrier's terms, then every other document one of its rules quotes.
+  const expected = RULES.carriers.flatMap((carrier) => {
+    const ids = new Set([carrier.source_main]);
+    for (const rule of Object.values(carrier.rules).filter(Boolean)) {
+      ids.add(rule.source);
+      (rule.extra_quotes || []).forEach((extra) => extra.source && ids.add(extra.source));
+    }
+    return [...ids].map((id) => RULES.sources[id]);
+  });
+  assert.equal(rows.length, expected.length);
+  assert.ok(expected.length > CARRIER_IDS.length, "No rule quotes a second document.");
+  expected.forEach((source, index) => {
+    assert.ok(rows[index].hrefs.includes(source.url));
+    assert.ok(rows[index].texts.includes(source.doc_date_quote || "No clear date"));
+  });
   assert.equal(document.getElementById("sources-asof").textContent, "Dec 27, 2026");
   assert.equal(document.getElementById("finding").textContent, "None of the five carriers publishes a deadline for paying out the cash it collects on delivery.");
+});
+
+test("Pošta's attempts answer keeps the two services apart, each quoted from the terms that govern it", () => {
+  const cell = ruleCell("post_express", "delivery_attempts");
+  const rule = jsonCarrier("post_express").rules.delivery_attempts;
+  // Post Express (outside the universal service): no count, the absence search backs it.
+  assert.equal(rule.source, "posta_ou_izvan_upu");
+  assert.equal(rule.not_stated, true);
+  assert.match(cell.answer, /not stated/);
+  // The ordinary COD parcel up to 10 kg is a universal service: one attempt, from its own terms.
+  const universal = cell.extraQuotes.filter((extra) => extra.source && extra.source.id === "posta_ou_upu");
+  assert.deepEqual(universal.map((extra) => extra.article), ["Član 7", "Član 35", "Član 66"]);
+  assert.match(universal[2].quote, /само једанпут/);
+  assert.match(cell.answer, /attempted only once/);
+  // The page shows the universal-service document under its own quotes, after the Post Express one.
+  App.page.showRule({ carrierId: "post_express", topic: "delivery_attempts" });
+  const shown = readNode(App.page.detailBoxes.get("delivery_attempts"));
+  const own = shown.hrefs.indexOf(RULES.sources.posta_ou_izvan_upu.url);
+  const other = shown.hrefs.indexOf(RULES.sources.posta_ou_upu.url);
+  assert.ok(own >= 0 && other > own, "The universal-service document is not shown after the Post Express one.");
+  App.page.hideRule();
 });

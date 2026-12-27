@@ -26,13 +26,16 @@ Live site: https://pouzece-rules.github.io/
 - **Data**: `data/rules.json` is the source of truth: five carriers (Post Express, D Express,
   City Express, AKS Express Kurir, BEX Express), ten topics, 42 published rules and 8 gaps.
   Each rule has an English answer (`answer_en`), a short answer for its cell (`short_en`),
-  and verbatim quotes with their article and source document; every fact in the answers
+  and verbatim quotes with their article and source document (a quote from another document
+  names it: Pošta's ordinary COD parcel up to 10 kg is a universal service, so its delivery
+  attempts are quoted from the universal-service terms); every fact in the answers
   comes from those quotes, and `tools/verify.py` fails on any number in them that the quotes
   do not hold. Each gap names its topic and, where the note says what the terms say
   instead, quotes it. An answer that says the terms give no figure, such as no number of
   delivery attempts, is marked `not_stated`, and `tools/verify.py` searches the whole
   document for that figure, in digits, in words or as an ordinal ("after the second attempt"),
-  and fails if it finds one.
+  and fails if it finds one. A count fails even when one of the claim's own quotes holds it;
+  only an ordinal the claim itself reports ("right after the first attempt") is let through.
 
 ### The agent network
 

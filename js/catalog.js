@@ -92,6 +92,22 @@ export function describeSource(id) {
 }
 
 /**
+ * One more quote of a rule. A quote from another document than the rule's own, such as
+ * the universal-service terms behind Pošta's ordinary COD parcel, names that document.
+ *
+ * :param extra: An extra_quotes entry from rules.json.
+ * :param ruleSource: The rule's own source id.
+ * :return: {quote, article, source?}.
+ */
+function extraQuote(extra, ruleSource) {
+  const out = { quote: extra.quote, article: extra.article };
+  if (extra.source && extra.source !== ruleSource) {
+    out.source = describeSource(extra.source);
+  }
+  return out;
+}
+
+/**
  * One carrier's rule on one topic, as plain JSON. A published rule carries its short
  * answer, the summary, every quote and its document. A topic the terms do not cover
  * carries the note that says what is missing, the document that leaves it out and, when
@@ -134,7 +150,7 @@ export function ruleCell(carrierId, topicId) {
     value: valueText(rule.value, rule.unit),
     quote: rule.quote,
     article: rule.article,
-    extraQuotes: (rule.extra_quotes || []).map((extra) => ({ quote: extra.quote, article: extra.article })),
+    extraQuotes: (rule.extra_quotes || []).map((extra) => extraQuote(extra, rule.source)),
     source: describeSource(rule.source),
   };
   return out;

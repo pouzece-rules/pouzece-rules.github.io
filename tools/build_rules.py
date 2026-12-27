@@ -33,7 +33,7 @@ SOURCES = {
         url="https://ceneusluga.rs/operator/pricelist/JPO_UPU_OU.pdf",
         file=f"{U}/post_express/JPO_UPU_OU.pdf", txt=f"{U}/post_express/JPO_UPU_OU.txt",
         kind="pdf-scan", doc_date=None, doc_date_quote=None,
-        note="Universal service terms (letters, parcels up to 10 kg). Not used for Post Express rules; kept as a cross-check source."),
+        note="Universal service terms (letters, parcels up to 10 kg). Quoted only where a Post Express answer covers Pošta's ordinary COD parcel up to 10 kg, a universal service. Scanned PDF with OCR text layer."),
     "dexpress_ou": dict(
         title="Opšti uslovi za obavljanje poštanskih usluga DAILY EXPRESS (D Express)",
         publisher="Daily Express d.o.o. Beograd",
@@ -108,10 +108,18 @@ def R(src, art, answer, short, start, end, value=None, unit=None, extra=(), not_
     searches the whole document for one."""
     r = dict(answer_en=answer, short_en=short, value=value, unit=unit, quote=cut(src, start, end), source=src, article=art)
     if extra:
-        r["extra_quotes"] = [dict(quote=cut(src, s, e), article=a) for a, s, e in extra]
+        r["extra_quotes"] = [extra_quote(src, *x) for x in extra]
     if not_stated:
         r["not_stated"] = True
     return r
+
+def extra_quote(src, art, start, end, other=None):
+    """One more quote for a rule: from the rule's own document, or from another one (other)
+    when the rule covers a service that document governs; then the quote names its source."""
+    q = dict(quote=cut(other or src, start, end), article=art)
+    if other and other != src:
+        q["source"] = other
+    return q
 
 def G(src, topic, text_en, start=None, end=None, not_stated=False):
     """One topic the terms do not cover: what is missing and, when the note says what the
@@ -142,9 +150,13 @@ P = "posta_ou_izvan_upu"
 carriers.append(dict(id="post_express", name="Post Express (Pošta Srbije d.o.o.)", source_main=P, rules={
     "cod_payout_deadline": None,
     "delivery_attempts": R(P, "Član 8",
-        "The number of attempts is not stated in the general terms (an undated copy in the RATEL register). The recipient may ask the destination post office, in writing or orally, for a repeat delivery; the postage set in the price list for it is paid when the parcel is handed over.",
-        "Repeat delivery on the recipient's request",
-        "Поновну доставу поштанске пошиљке", "плаћа се приликом уручења пошиљке.", not_stated=True),
+        "Post Express services (next-day delivery to an address, a post office or a parcel locker) and parcels over 10 kg: the number of attempts is not stated in the general terms for services outside the universal service (an undated copy in the RATEL register). The recipient may ask the destination post office, in writing or orally, for a repeat delivery; the postage set in the price list for it is paid when the parcel is handed over. "
+        "Pošta's ordinary COD parcel (otkupni paket) up to 10 kg is a universal service, and the universal-service general terms say delivery is, as a rule, attempted only once, unless a separate contract says otherwise.",
+        "Post Express: not stated; COD parcel up to 10 kg: one attempt",
+        "Поновну доставу поштанске пошиљке", "плаћа се приликом уручења пошиљке.", not_stated=True,
+        extra=[("Član 7", "3) пријем, усмеравање, пренос и уручење пакета масе до 10", "килограма;", "posta_ou_upu"),
+               ("Član 35", "Откупни пакет је регистрована поштанска пошиљка", "у корист пошиљаоца тог пакета.", "posta_ou_upu"),
+               ("Član 66", "Покушај доставе се, по правилу, врши само једанпут", "није другачије одређено.", "posta_ou_upu")]),
     "storage_period": R(P, "Član 35",
         "Post Express items are held at the post office for 5 working days, counted from the day after the arrival notice is left. In a parcel locker an item waits 2 working days, then goes to the delivering post office, where it is held until the end of the post office period.",
         "5 working days, 2 in a parcel locker",

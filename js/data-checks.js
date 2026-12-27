@@ -142,6 +142,11 @@ export function checkData(data) {
       if (!data.sources[rule.source] || !data.sources[rule.source].url) {
         problems.push(`${carrier.id}: ${topic} source ${rule.source} has no url`);
       }
+      for (const extra of rule.extra_quotes || []) {
+        if (extra.source && (!data.sources[extra.source] || !data.sources[extra.source].url)) {
+          problems.push(`${carrier.id}: ${topic} quote source ${extra.source} has no url`);
+        }
+      }
       for (const field of ["answer_en", "short_en"]) {
         if (NEGATIVE.test(rule[field]) && !rule.not_stated) {
           problems.push(`${carrier.id}: ${topic} ${field} says the terms give no figure but has no not_stated`);

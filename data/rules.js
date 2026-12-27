@@ -119,13 +119,30 @@ export const CARRIERS = Object.freeze([
     "rules": {
       "cod_payout_deadline": null,
       "delivery_attempts": {
-        "answer_en": "The number of attempts is not stated in the general terms (an undated copy in the RATEL register). The recipient may ask the destination post office, in writing or orally, for a repeat delivery; the postage set in the price list for it is paid when the parcel is handed over.",
-        "short_en": "Repeat delivery on the recipient's request",
+        "answer_en": "Post Express services (next-day delivery to an address, a post office or a parcel locker) and parcels over 10 kg: the number of attempts is not stated in the general terms for services outside the universal service (an undated copy in the RATEL register). The recipient may ask the destination post office, in writing or orally, for a repeat delivery; the postage set in the price list for it is paid when the parcel is handed over. Pošta's ordinary COD parcel (otkupni paket) up to 10 kg is a universal service, and the universal-service general terms say delivery is, as a rule, attempted only once, unless a separate contract says otherwise.",
+        "short_en": "Post Express: not stated; COD parcel up to 10 kg: one attempt",
         "value": null,
         "unit": null,
         "quote": "Поновну доставу поштанске пошиљке у унутрашњем и међународном поштанском саобраћају, прималац може захтевати за све врсте поштанских пошиљака, како у писаној форми, тако и усмено од одредишне поште. За ову услугу поштарина која је утврђена ценовником, плаћа се приликом уручења пошиљке.",
         "source": "posta_ou_izvan_upu",
         "article": "Član 8",
+        "extra_quotes": [
+          {
+            "quote": "3) пријем, усмеравање, пренос и уручење пакета масе до 10 (десет) килограма;",
+            "article": "Član 7",
+            "source": "posta_ou_upu"
+          },
+          {
+            "quote": "Откупни пакет је регистрована поштанска пошиљка са означеном вредношћу која се уручује примаоцу, уз обавезну претходну наплату откупног износа у корист пошиљаоца тог пакета.",
+            "article": "Član 35",
+            "source": "posta_ou_upu"
+          },
+          {
+            "quote": "Покушај доставе се, по правилу, врши само једанпут, осим ако посебним уговором није другачије одређено.",
+            "article": "Član 66",
+            "source": "posta_ou_upu"
+          }
+        ],
         "not_stated": true
       },
       "storage_period": {

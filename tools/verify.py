@@ -28,20 +28,22 @@ ARGS = _args.parse_args()
 NEGATIVE = re.compile(r"(?i)\bnot stated\b|\bno (?:general )?number\b|\bset no\b|\bis not given\b|\bnone given\b")
 # For each topic that may be claimed absent: the word the figure would stand next to, a count
 # within WINDOW characters of it, and an ordinal ("nakon drugog pokušaja") within two words of it.
-COUNT_WORDS = (r"jedan|jedna|jednom|dva|dve|dvaput|dva puta|tri|triput|tri puta|četiri|cetiri|pet|"
+COUNT_WORDS = (r"jedan|jedna|jednom|jedanput|dva|dve|dvaput|dva puta|tri|triput|tri puta|četiri|cetiri|pet|"
                r"više puta|vise puta|nekoliko puta|"
-               r"један|једна|једном|два|две|двапут|три|трипут|четири|пет|више пута|неколико пута")
+               r"један|једна|једном|једанпут|два|две|двапут|три|трипут|четири|пет|више пута|неколико пута")
 # Ordinals in every case form, Latin and Cyrillic. Forms such as "drugim", "drugih" and
 # "drugačije" mean "other" and are left out; "drugi kanal" is left out by the two-word limit.
 ORDINALS = (r"(?:prv|drug|treć|trec|četvrt|cetvrt|pet|šest|sest)(?:i|a|o|e|u|og|oga|om|omu|ome|oj|eg|ega|em|emu)|"
             r"(?:прв|друг|трећ|четврт|пет|шест)(?:и|а|о|е|у|ог|ога|ом|ому|оме|ој|ег|ега|ем|ему)")
 ATTEMPT = r"poku[šs]a\w*|покуша\w*"
+# What may stand between two words: spaces, and a comma or semicolon ("nakon drugog, neuspelog pokušaja").
+GAP = r"\s*[,;]?\s+"
 ABSENCE = {
     "delivery_attempts": {
         "word": re.compile(r"(?i)" + ATTEMPT),
         "count": re.compile(r"(?i)(?<![\w.])(?:\d+|" + COUNT_WORDS + r")(?![\w]|\.\d)"),
-        "ordinal": re.compile(r"(?i)(?<!\w)(?:" + ORDINALS + r")(?!\w)(?:\s+\w+){0,2}?\s+(?:" + ATTEMPT + r")"
-                              r"|(?:" + ATTEMPT + r")(?:\s+\w+){0,2}?\s+(?:" + ORDINALS + r")(?!\w)"),
+        "ordinal": re.compile(r"(?i)(?<!\w)(?:" + ORDINALS + r")(?!\w)(?:" + GAP + r"\w+){0,2}?" + GAP + r"(?:" + ATTEMPT + r")"
+                              r"|(?:" + ATTEMPT + r")(?:" + GAP + r"\w+){0,2}?" + GAP + r"(?:" + ORDINALS + r")(?!\w)"),
     },
 }
 # Section numbers such as "13.3" are not counts, so a number joined to another by a dot is skipped.
@@ -50,8 +52,9 @@ WINDOW = 40
 def absence_hits(text, topic, own_quotes=()):
     """Places in a document's text where a figure for the topic stands next to its word: a count
     within WINDOW characters ("dva pokušaja", "3 покушаја") or an ordinal within two words
-    ("nakon drugog pokušaja"). A place whose words already stand in the claim's own quotes is
-    what the claim itself reports, so it is not a hit."""
+    ("nakon drugog pokušaja"). An ordinal whose words already stand in the claim's own quotes is
+    what the claim itself reports ("odmah nakon prvog pokušaja"), so it is not a hit; a count
+    always is, even when a quote holds it."""
     rule = ABSENCE[topic]
     own = [re.sub(r"\s+", " ", q) for q in own_quotes if q]
     hits = []
@@ -60,9 +63,7 @@ def absence_hits(text, topic, own_quotes=()):
         around = text[lo:m.end() + WINDOW]
         for f in rule["count"].finditer(around):
             a, b = sorted([f.start() + lo, f.end() + lo, m.start(), m.end()])[::3]
-            core = text[a:b]
-            if not any(core in q for q in own):
-                hits.append(core)
+            hits.append(text[a:b])
     for m in rule["ordinal"].finditer(text):
         if not any(m.group(0) in q for q in own):
             hits.append(m.group(0))
@@ -73,7 +74,9 @@ if ARGS.selftest:
                "Pošiljka se uručuje u najviše tri pokušaja.", "После два покушаја уручења пошиљка се враћа.",
                "Nakon drugog pokušaja uručenja pošiljka se vraća.", "Posle trećeg neuspelog pokušaja pošiljka se vraća.",
                "После другог покушаја пошиљка се враћа.", "Pri prvom pokušaju dostave kurir ostavlja obaveštenje.",
-               "Ukoliko ni treći pokušaj ne uspe, pošiljka se vraća.", "Покушај уручења други пут не успева."]
+               "Ukoliko ni treći pokušaj ne uspe, pošiljka se vraća.", "Покушај уручења други пут не успева.",
+               "Покушај доставе се, по правилу, врши само једанпут.", "Dostava se pokušava jedanput.",
+               "Nakon drugog, neuspelog pokušaja pošiljka se vraća.", "После трећег; неуспелог покушаја пошиљка се враћа."]
     clean = ["Nakon neuspelih pokušaja uručenja pošiljka se vraća.", "U slučaju neuspele dostave šalje se poruka.",
              "o prispeću i pokušaju dostave pošiljke. 13.3 Neisporučive pošiljke",
              "obavesti primaoca o pokušaju uručenja putem SMS poruke i drugim kanalima.",
@@ -84,6 +87,9 @@ if ARGS.selftest:
     bad = [t for t in planted if not absence_hits(t, "delivery_attempts")] + [t for t in clean if absence_hits(t, "delivery_attempts")]
     if own_case:
         bad.append(f"own quote counted as a hit: {own_case}")
+    own_count = absence_hits("Dostava se pokušava dva puta.", "delivery_attempts", ["Dostava se pokušava dva puta."])
+    if not own_count:
+        bad.append("a count was let through because a quote holds it")
     print("selftest:", "PASS" if not bad else f"FAIL {bad}")
     sys.exit(1 if bad else 0)
 
@@ -262,7 +268,7 @@ for c in d["carriers"]:
         if not r.get("short_en") or not r.get("answer_en"):
             fails.append(f"{lab}: no short_en or answer_en")
         for i, e in enumerate(r.get("extra_quotes", [])):
-            check(e["quote"], r["source"], f"{lab}.extra{i+1}")
+            check(e["quote"], e.get("source", r["source"]), f"{lab}.extra{i+1}")
         check_absence(lab, {"texts": [r.get("answer_en"), r.get("short_en")], "not_stated": r.get("not_stated", False)}, t, r["source"],
                       [r["quote"]] + [e["quote"] for e in r.get("extra_quotes", [])])
         check_numbers(lab, [("answer_en", r.get("answer_en")), ("short_en", r.get("short_en"))],
