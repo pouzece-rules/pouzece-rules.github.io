@@ -1,31 +1,70 @@
 #!/usr/bin/env python3
-"""Checks rules.json against the source files.
+"""Checks data/rules.json against the documents it quotes.
+By default it downloads every source again from its URL (full TLS check; the regulator's register
+does not send its intermediate certificate, so the one it chains to is bundled in tools/ca).
+With --sources DIR it reads local copies instead, laid out as <carrier>/<file name from the URL>.
 For every quote (main, extra_quotes, doc_date_quote): whitespace-collapsed exact match in its own source;
 also lists every other source that contains it. Checks value presence, quote length, sha256, gaps.
-Exit code 1 on any failure."""
-import hashlib, html, json, re, sys
+Needs pdftotext (poppler-utils). Exit code 1 on any failure."""
+import argparse, glob, hashlib, html, http.cookiejar, json, os, re, ssl, subprocess, sys, tempfile, urllib.parse, urllib.request
 
-RULES = sys.argv[1] if len(sys.argv) > 1 else "data/rules.json"
-d = json.load(open(RULES, encoding="utf-8"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+_args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+_args.add_argument("rules", nargs="?", default=os.path.join(HERE, "..", "data", "rules.json"), help="rules.json to check")
+_args.add_argument("--sources", help="folder with local copies of the documents instead of downloading them")
+ARGS = _args.parse_args()
+d = json.load(open(ARGS.rules, encoding="utf-8"))
 
 def collapse(s):
     return re.sub(r"\s+", " ", s).strip()
 
-def load(src):
-    s = d["sources"][src]
-    if s["kind"] == "html":
-        raw = open(s["local_file"], encoding="utf-8").read()
-        raw = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", raw)
-        return collapse(html.unescape(re.sub(r"<[^>]+>", " ", raw)))
-    return collapse(open(s["local_text"], encoding="utf-8").read())
+def download(url):
+    context = ssl.create_default_context()
+    for pem in glob.glob(os.path.join(HERE, "ca", "*.pem")):
+        context.load_verify_locations(cafile=pem)
+    opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=context),
+                                         urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    opener.addheaders = [("User-Agent", "pouzece-rules-verify/1.0")]
+    with opener.open(url, timeout=60) as response:
+        return response.read()
 
-texts = {k: load(k) for k in d["sources"]}
+def local_copy(url):
+    name = urllib.parse.unquote(url.rsplit("/", 1)[-1])
+    ascii_name = name.replace("Š", "S").replace("š", "s").replace(" ", "_")
+    found = [p for n in {name, ascii_name} for p in glob.glob(os.path.join(ARGS.sources, "**", n), recursive=True)]
+    if not found and "ratel.rs" in url:
+        found = glob.glob(os.path.join(ARGS.sources, "ratel_registry_*.html"))
+    if not found:
+        raise FileNotFoundError(f"no local copy of {url} in {ARGS.sources}")
+    return open(sorted(found)[0], "rb").read()
+
+def text_of(raw, kind):
+    if kind == "html":
+        page = raw.decode("utf-8", "replace")
+        page = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", page)
+        return collapse(html.unescape(re.sub(r"<[^>]+>", " ", page)))
+    with tempfile.TemporaryDirectory(prefix="pouzece-rules-verify-") as tmp:
+        pdf, txt = os.path.join(tmp, "doc.pdf"), os.path.join(tmp, "doc.txt")
+        open(pdf, "wb").write(raw)
+        subprocess.run(["pdftotext", "-layout", pdf, txt], check=True)
+        return collapse(open(txt, encoding="utf-8").read())
+
 fails, notes, checked = [], [], 0
-
+texts = {}
 for k, s in d["sources"].items():
-    h = hashlib.sha256(open(s["local_file"], "rb").read()).hexdigest()
-    if h != s["sha256"]:
-        fails.append(f"sha256 mismatch {k}")
+    try:
+        raw = local_copy(s["url"]) if ARGS.sources else download(s["url"])
+    except Exception as error:
+        fails.append(f"source {k} unreachable: {error}")
+        continue
+    if hashlib.sha256(raw).hexdigest() != s["sha256"]:
+        if s["kind"] == "html":
+            notes.append(f"source {k}: page markup changed since the snapshot, quotes still checked")
+        else:
+            fails.append(f"sha256 mismatch {k}: the document is no longer the one recorded")
+    texts[k] = text_of(raw, s["kind"])
+
+
 
 WORDS = {1: ["jedan", "један", "prvog", "првог"], 2: ["dva", "два"], 3: ["tri", "три"], 5: ["pet", "пет"],
          6: ["šest", "шест"], 10: ["deset", "десет"], 60: ["šezdeset", "шездесет"]}

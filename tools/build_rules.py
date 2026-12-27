@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """Builds rules.json. Every quote is cut verbatim out of the source text layer
 (whitespace collapsed) between a start anchor and an end anchor, so no quote is retyped by hand."""
-import hashlib, json, re, sys
+import argparse, hashlib, json, os, re, sys
 
-U = "sources"
+_args = argparse.ArgumentParser(description=__doc__)
+_args.add_argument("--sources", required=True,
+                   help="folder with the downloaded source documents and their pdftotext -layout text, laid out as <carrier>/<file>")
+_args.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "rules.json"),
+                   help="where to write rules.json (default: data/rules.json in this repository)")
+ARGS = _args.parse_args()
+U = ARGS.sources.rstrip("/")
 REG = "https://www.ratel.rs/en/general-terms-and-price-lists-for-postal-services"
 
 SOURCES = {
@@ -309,7 +315,7 @@ out = {
     "sources": {k: {kk: vv for kk, vv in dict(
         title=v["title"], publisher=v["publisher"], url=v["url"], doc_date=v["doc_date"],
         doc_date_quote=v["doc_date_quote"], sha256=sha(v["file"]), kind=v["kind"],
-        local_file=v["file"], local_text=v.get("txt"), note=v.get("note")).items()} for k, v in SOURCES.items()},
+        note=v.get("note")).items() if vv is not None or kk.startswith("doc_date")} for k, v in SOURCES.items()},
     "topics": {k: dict(label_en=a, question_en=b) for k, (a, b) in TOPICS.items()},
     "carriers": [],
 }
@@ -323,5 +329,5 @@ for k, v in SOURCES.items():
     if v["doc_date_quote"]:
         cut(k, v["doc_date_quote"], v["doc_date_quote"]) if "txt" in v else None
 
-json.dump(out, open("data/rules.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+json.dump(out, open(ARGS.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("ok", sum(1 for c in out["carriers"] for r in c["rules"].values() if r), "rules")
