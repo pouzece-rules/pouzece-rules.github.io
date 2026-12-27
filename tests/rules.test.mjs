@@ -469,3 +469,57 @@ test("the desk's carrier-terms card finds every rule here, with its quotes as wr
     }
   }
 });
+
+/**
+ * Every node under a stub element with the given tag, in order.
+ *
+ * :param node: A stub element of the desk's test document.
+ * :param tag: A tag name.
+ * :return: The matching nodes.
+ */
+function stubNodes(node, tag) {
+  const out = [];
+  for (const child of node.children || []) {
+    if (child.tag === tag) {
+      out.push(child);
+    }
+    out.push(...stubNodes(child, tag));
+  }
+  return out;
+}
+
+// The card draws what find() returns: each blockquote it draws must hold its quote exactly as
+// rules.json keeps it, typographic quotation marks such as „ and ” included.
+test("the desk's carrier-terms card draws every quote here exactly as written", async (t) => {
+  if (!await deskPresent(t)) {
+    return;
+  }
+  const { CarrierTerms } = await import(new URL("js/terms-panel.js", DESK_DIR).href);
+  const { StubDocument } = await import(new URL("tests/stub_document.mjs", DESK_DIR).href);
+  const own = globalThis.document;
+  globalThis.document = StubDocument.fromHtml(await readFile(new URL("index.html", DESK_DIR), "utf8"));
+  try {
+    const terms = new CarrierTerms({ fetch: async () => ({ ok: true, status: 200, json: async () => RULES }) });
+    let drawn = 0;
+    for (const carrier of RULES.carriers) {
+      for (const topic of Object.keys(RULES.topics)) {
+        const result = await terms.show({ carrierId: carrier.id, topic });
+        assert.equal(result.ok, true, `${carrier.id}/${topic}: ${result.reason}`);
+        const entry = carrier.rules[topic] || jsonGap(carrier.id, topic);
+        // The card groups the quotes by document, in the order each document first appears.
+        const items = [{ quote: entry.quote, source: entry.source }, ...(entry.extra_quotes || []).map((extra) => ({ quote: extra.quote, source: extra.source || entry.source }))]
+          .filter((item) => item.quote);
+        const order = [...new Set(items.map((item) => RULES.sources[item.source].url))];
+        const expected = order.flatMap((url) => items.filter((item) => RULES.sources[item.source].url === url).map((item) => item.quote));
+        const blocks = stubNodes(document.getElementById("terms-card"), "blockquote");
+        assert.deepEqual(blocks.map((node) => node.textContent), expected, `${carrier.id}/${topic}: the card draws its quotes differently from rules.json`);
+        drawn += blocks.length;
+      }
+    }
+    // The check covers the quotes with typographic quotation marks, not only plain text.
+    assert.ok(JSON.stringify(RULES).includes("\u201d"), "rules.json has no quote with ”: the check below proves less than it says.");
+    assert.ok(drawn > 0);
+  } finally {
+    globalThis.document = own;
+  }
+});

@@ -7,7 +7,8 @@ before paying, compensation with and without declared value, complaint deadlines
 contents, and weight and size limits.
 
 Every rule comes with the exact wording of the carrier's document and a link to it. The
-assistant types no quote: it gives the rule's link, which opens that wording on the page. Where
+assistant types no quote and answers in plain sentences, lists or tables, never in a `> `
+block: it gives the rule's link, which opens that wording on the page. Where
 a carrier's terms say nothing on a topic, the site says "Not published in the general terms"
 and what is missing. That is a finding in itself: none of the five carriers publishes a
 deadline for paying out the cash it collects.

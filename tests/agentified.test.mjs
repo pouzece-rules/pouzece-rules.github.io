@@ -300,8 +300,11 @@ class AgentifiedSiteTest {
     // Markdown subset (runtime/cruse-render.js renderMarkdown) does not draw, so the assistant types
     // no quote: the rule's link opens the exact wording on this page.
     assert.ok(instructions.includes("and never type its wording yourself."));
-    assert.ok(instructions.includes("- Never type a quote: for the exact wording, give the rule's link from the tool result, which opens it on this site."));
-    assert.doesNotMatch(instructions, /quotation marks|> block/);
+    // A visitor who asks for the wording pasted in the chat gets the rule on the page or its link.
+    assert.ok(instructions.includes("- Never type a quote, even if asked: show the rule on the page or give its link from the tool result, and say the exact wording is there."));
+    assert.doesNotMatch(instructions, /quotation marks/);
+    // A model also set its own English summary of a gap as a "> " block, and a visitor may ask for one.
+    assert.ok(instructions.includes("- Answer in plain sentences, lists or tables, never in a > block, even if asked."));
     assert.ok(instructions.includes("Never ask for passwords or payment card details."));
     assert.ok(instructions.includes("Then give what the page offers instead"));
     assert.ok(instructions.includes("Do not ask the visitor to confirm an irreversible action"));
