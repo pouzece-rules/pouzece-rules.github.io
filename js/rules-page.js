@@ -283,12 +283,24 @@ export class RulesPage {
         main.push(checked);
         return { main, wording: [], label: "" };
       }
-      return { main, wording: [this.quoteFigure(cell.quote, null), this.sourceMeta(cell.source)], label: "What the terms say instead" };
+      return { main, wording: this.groupedWording(cell, { quote: cell.quote, article: null }), label: "What the terms say instead" };
     }
     main.push(el("p", "rule-answer", cell.answer));
-    // Each document's quotes, then that document: the rule's own first, then any other one.
-    const groups = new Map([[cell.source.id, { source: cell.source, quotes: [{ quote: cell.quote, article: cell.article }] }]]);
-    for (const extra of cell.extraQuotes) {
+    return { main, wording: this.groupedWording(cell, { quote: cell.quote, article: cell.article }), label: "Exact wording" };
+  }
+
+  /**
+   * Each document's quotes, then that document: the cell's own document first, then any
+   * other one a quote names, such as the universal-service terms behind Pošta's ordinary
+   * COD parcel.
+   *
+   * :param cell: A cell from catalog.ruleCell.
+   * :param first: {quote, article} of the cell's own main quote.
+   * :return: The nodes, in order.
+   */
+  groupedWording(cell, first) {
+    const groups = new Map([[cell.source.id, { source: cell.source, quotes: [first] }]]);
+    for (const extra of cell.extraQuotes || []) {
       const source = extra.source || cell.source;
       if (!groups.has(source.id)) {
         groups.set(source.id, { source, quotes: [] });
@@ -299,7 +311,7 @@ export class RulesPage {
     for (const group of groups.values()) {
       wording.push(...group.quotes.map((item) => this.quoteFigure(item.quote, item.article)), this.sourceMeta(group.source));
     }
-    return { main, wording, label: "Exact wording" };
+    return wording;
   }
 
   /**
@@ -484,10 +496,13 @@ export class RulesPage {
         for (const rule of Object.values(carrier.rules)) {
           if (rule) {
             ids.add(rule.source);
-            for (const extra of rule.extra_quotes || []) {
-              if (extra.source) {
-                ids.add(extra.source);
-              }
+          }
+        }
+        // Then every other document a rule or a gap quotes.
+        for (const item of [...Object.values(carrier.rules), ...Object.values(carrier.gaps || {})]) {
+          for (const extra of (item && item.extra_quotes) || []) {
+            if (extra.source) {
+              ids.add(extra.source);
             }
           }
         }

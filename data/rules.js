@@ -146,7 +146,7 @@ export const CARRIERS = Object.freeze([
         "not_stated": true
       },
       "storage_period": {
-        "answer_en": "Post Express items are held at the post office for 5 working days, counted from the day after the arrival notice is left. In a parcel locker an item waits 2 working days, then goes to the delivering post office, where it is held until the end of the post office period.",
+        "answer_en": "Post Express items are held at the post office for 5 working days, counted from the day after the arrival notice is left. In a parcel locker an item waits 2 working days, then goes to the delivering post office, where it is held until the end of the post office period. Pošta's ordinary COD parcel (otkupni paket), a universal service: the universal-service terms give the same 5 working days at the post office, counted from the day after the arrival notice, which may also be an SMS, Viber message or e-mail, and 2 working days in a parcel locker; the recipient may ask for storage beyond these periods, up to 30 days.",
         "short_en": "5 working days, 2 in a parcel locker",
         "value": 5,
         "unit": "working_days",
@@ -165,12 +165,32 @@ export const CARRIERS = Object.freeze([
           {
             "quote": "након чега се отпремају у испоручну пошту надлежну за пуњење пакетомата, где се чувају до истека рока предвиђеног.",
             "article": "Član 35"
+          },
+          {
+            "quote": "Поштанске пошиљке, осим судских писама, чувају се у пошти 5 (пет) радних дана,",
+            "article": "Član 71",
+            "source": "posta_ou_upu"
+          },
+          {
+            "quote": "Рокови за чување поштанских пошиљака теку од наредног дана од дана достављања обавештења о приспећу пошиљаке (извештај о приспећу пошиљке, СМС/Вибер порука, имејл и др.),",
+            "article": "Član 71",
+            "source": "posta_ou_upu"
+          },
+          {
+            "quote": "Поштанске пошиљке чувају се у пакетоматима 2 (два) радна дана од дана приспећа у пакетомат, након чега се отпремају у испоручну пошту надлежну за пуњење пакетомата, где се чувају до истека рока предвиђеног за чување пошиљака у испоручној пошти, у складу са ставом 1. овог члана.",
+            "article": "Član 71",
+            "source": "posta_ou_upu"
+          },
+          {
+            "quote": "1) чување регистроване пошиљке у пошти, ван прописаних рокова, али не дуже од 30 дана;",
+            "article": "Član 42",
+            "source": "posta_ou_upu"
           }
         ]
       },
       "refused_return": {
-        "answer_en": "If the recipient refuses, the item is returned to the sender at the latest on the next working day (unless the sender instructed otherwise). On return postage, the terms say all registered items are subject to return postage when Pošta is not at fault, except Post Express items whose postage the sender paid.",
-        "short_en": "Back to the sender by the next working day",
+        "answer_en": "If the recipient refuses, the item is returned to the sender at the latest on the next working day (unless the sender instructed otherwise). On return postage, the terms say all registered items are subject to return postage when Pošta is not at fault, except Post Express items whose postage the sender paid. Pošta's ordinary COD parcel (otkupni paket), a universal service: the universal-service terms return a refused parcel to the sender's address unless the sender instructed otherwise, without naming a day, and the sender pays return postage when Pošta is not at fault: the postage charged at posting, less the price of extra services not performed.",
+        "short_en": "Post Express: back to the sender by the next working day",
         "value": null,
         "unit": null,
         "quote": "Пеуручена пошиљка се, ако пошиљалац није другачије одредио, враћа пошиљаоцу најкасније наредног радног дана, када је организован пренос поштанскик пошиљака, у следећим случајевима: 1) прималац одбио пријем;",
@@ -180,38 +200,84 @@ export const CARRIERS = Object.freeze([
           {
             "quote": "Све регистроване поштанске пошиљке, осим Пост експрес пошиљака за које је пошиљалац платио поштарину, подлежу плаћању повратне поштарине, ако за њиково неуручење није одговорна Пошта Србије.",
             "article": "Član 37"
+          },
+          {
+            "quote": "враћају се на адресу пошиљаоца, којаје означена на пошиљци, у следећuм случајевима: - прималац одбио пријем;",
+            "article": "Član 69",
+            "source": "posta_ou_upu"
+          },
+          {
+            "quote": "За враТiене неуручене регистроване пошиљке из унутрашњег и међународног поштанског cao6paћaja, ако за њихово неуручење није одговорна Пошта Србије, од пошиљаоца се приликом уручења наплаћуј е повратна поштарина у складу са ценовником и другим актима Поште Србије.",
+            "article": "Član 45",
+            "source": "posta_ou_upu"
+          },
+          {
+            "quote": "У унутрашњем поштанском саобраћају за враћање неуручених поштанских пошиљака наплаћује се поштарина као приликом пријема, умањена за цену неизвршених допунских услуга.",
+            "article": "Član 45",
+            "source": "posta_ou_upu"
           }
         ]
       },
       "recipient_inspection": {
-        "answer_en": "No. All items are handed over closed; the recipient cannot have them opened to check the contents.",
+        "answer_en": "No. All items are handed over closed; the recipient cannot have them opened to check the contents. The universal-service terms for Pošta's ordinary COD parcel (otkupni paket) say the same, and a COD item is handed over only after the COD amount is paid.",
         "short_en": "No, handed over closed",
         "value": null,
         "unit": null,
         "quote": "Све пошиљке се уручују затворене без могућuости отварања ради провере садржине пошиљке на захтев примаоца.",
         "source": "posta_ou_izvan_upu",
-        "article": "Član 21"
+        "article": "Član 21",
+        "extra_quotes": [
+          {
+            "quote": "Све пошиљке се уручују затворене без могућности отварања ради провере садржине пошиљке на зактев примаоца.",
+            "article": "Član 65",
+            "source": "posta_ou_upu"
+          },
+          {
+            "quote": "Откупна и оцарињена пошиљка уручује се примаоцу, пуномоћuику или овлашћеном лицу уз претходну наплату откупног износа или износа којим је пошиљка оптерећена",
+            "article": "Član 65",
+            "source": "posta_ou_upu"
+          }
+        ]
       },
       "liability_no_declared_value": {
-        "answer_en": "Loss or total damage of a registered item without declared value: ten times the postage charged.",
+        "answer_en": "Loss or total damage of a registered item without declared value: ten times the postage charged. The universal-service terms, which cover Pošta's ordinary parcels, give the same: ten times the postage charged.",
         "short_en": "Ten times the postage charged",
         "value": null,
         "unit": null,
         "quote": "губитак или потпуно оштећење регистроване поштанске пошиљке - десетоструки износ наплаћене поштарине;",
         "source": "posta_ou_izvan_upu",
-        "article": "Član 43"
+        "article": "Član 43",
+        "extra_quotes": [
+          {
+            "quote": "3) губитак или потпуно оштећење регистроване поштанске пошиљке - десетоструки износ наплаћене поштарине;",
+            "article": "Član 81",
+            "source": "posta_ou_upu"
+          }
+        ]
       },
       "liability_declared_value": {
-        "answer_en": "Loss or total damage of a declared-value item: the declared amount plus the postage charged for that item.",
+        "answer_en": "Loss or total damage of a declared-value item: the declared amount plus the postage charged for that item. Pošta's ordinary COD parcel (otkupni paket) is a registered item with declared value, and the universal-service terms give the same for it: the declared amount plus the postage charged.",
         "short_en": "Declared value plus postage",
         "value": null,
         "unit": null,
         "quote": "губитак или потпуно оштећење вредносне поштанске пошиљке - износ означен на пошиљци увећан за износ наплаћене поштарине за ту пошиљку;",
         "source": "posta_ou_izvan_upu",
-        "article": "Član 43"
+        "article": "Član 43",
+        "extra_quotes": [
+          {
+            "quote": "1) губитак или потпуно оштећење пошиљке вредносне поштанске пошиљке - износ означен на пошиљци увећан за износ наплаћене поштарине за ту пошиљку;",
+            "article": "Član 81",
+            "source": "posta_ou_upu"
+          },
+          {
+            "quote": "Откупни пакет је регистрована поштанска пошиљка са означеном вредношћу која се уручује примаоцу, уз обавезну претходну наплату откупног износа у корист пошиљаоца тог пакета.",
+            "article": "Član 35",
+            "source": "posta_ou_upu"
+          }
+        ]
       },
       "complaint_deadline": {
-        "answer_en": "Domestic complaints: within 60 days counted from the day after posting. Damage or missing contents: the recipient complains on delivery, at the latest the next working day.",
+        "answer_en": "Domestic complaints: within 60 days counted from the day after posting. Damage or missing contents: the recipient complains on delivery, at the latest the next working day. The universal-service terms set the same two deadlines for Pošta's ordinary COD parcel (otkupni paket).",
         "short_en": "60 days from the day after posting",
         "value": 60,
         "unit": "days",
@@ -222,11 +288,21 @@ export const CARRIERS = Object.freeze([
           {
             "quote": "Прималац или овлашћено лице може да изјави рекламацију због оштећења или умањења садржаја регистроване пошиљке одмах приликом уручења, а најкасније наредног радног дана.",
             "article": "Član 40"
+          },
+          {
+            "quote": "изјавити рекламацију Пошти Србије у року од 60 (шездесет) дана у унутрашњем поштанском саобраћају и у року од 6 (шест) месеци у међународном поштанском саобраћају, рачунајуriи од наредног дана од дана предаје поштанске пошиљке.",
+            "article": "Član 76",
+            "source": "posta_ou_upu"
+          },
+          {
+            "quote": "У случајевима оштећења или умањења садржине поштанске пошиљке корисник или овлашћено лице може изјавити рекламацију Пошти Србије одмах приликом уручења пошиљке или најкасније наредног радног дана од дана уручења пошиљке.",
+            "article": "Član 76",
+            "source": "posta_ou_upu"
           }
         ]
       },
       "prohibited_contents": {
-        "answer_en": "The terms ban parcels containing: dangerous or harmful substances, and items that can endanger people or damage other parcels; narcotics and psychotropic substances, unless sender and recipient are authorised; pornographic material showing the sexual exploitation of children, or sexual acts with animals or necrophilia; products or substances that can damage other parcels or postal equipment; money, coins, banknotes, securities, precious metals and valuable jewellery, except in declared-value items; live animals (bees, leeches and silkworms are allowed in domestic express items); items whose import is banned in the destination country; other items banned by other regulations.",
+        "answer_en": "The terms ban parcels containing: dangerous or harmful substances, and items that can endanger people or damage other parcels; narcotics and psychotropic substances, unless sender and recipient are authorised; pornographic material showing the sexual exploitation of children, or sexual acts with animals or necrophilia; products or substances that can damage other parcels or postal equipment; money, coins, banknotes, securities, precious metals and valuable jewellery, except in declared-value items; live animals (bees, leeches and silkworms are allowed in domestic express items); items whose import is banned in the destination country; other items banned by other regulations. The universal-service terms for Pošta's ordinary COD parcel (otkupni paket) have the same list, with two differences: dangerous substances whose handling a special law or an international act regulates are not banned, and live animals are banned with no exception for bees, leeches or silkworms.",
         "short_en": "Dangerous and harmful substances, and more",
         "value": null,
         "unit": null,
@@ -257,12 +333,22 @@ export const CARRIERS = Object.freeze([
           {
             "quote": "7) предмете чиј и ј е увоз забрањен у држави у кој у се шаље; 8) друге материје, односно предмете чије слањеје забрањено другим прописима.",
             "article": "Član 15"
+          },
+          {
+            "quote": "осим материја у вези са којима је поступање уређено посебним законом, међународном конвенцијом и другим међународним актима;",
+            "article": "Član 58",
+            "source": "posta_ou_upu"
+          },
+          {
+            "quote": "б) живе животиње; 7) предмете чији је увоз забрањен у држави у коју се шаље; 8) друге материје, односно предмете чије слањеје забрањено другим прописима.",
+            "article": "Član 58",
+            "source": "posta_ou_upu"
           }
         ]
       },
       "max_dimensions_weight": {
-        "answer_en": "Post Express: max 20 kg for 'Danas za sutra', 'Danas za sutra - isporuka u pošti' and 'Danas za danas'; max 15 kg for 'Danas za sutra - isporuka na paketomatu' (parcel locker) and 'Danas za odmah'. Above 20 kg, up to 50 kg, only where there are technical means to accept and handle it. Standard max size 60x50x50 cm; larger items are non-standard: length plus girth at the widest point up to 300 cm, largest side up to 150 cm.",
-        "short_en": "20 kg, 60 x 50 x 50 cm",
+        "answer_en": "Post Express: max 20 kg for 'Danas za sutra', 'Danas za sutra - isporuka u pošti' and 'Danas za danas'; max 15 kg for 'Danas za sutra - isporuka na paketomatu' (parcel locker) and 'Danas za odmah'. Above 20 kg, up to 50 kg, only where there are technical means to accept and handle it. Standard max size 60x50x50 cm; larger items are non-standard: length plus girth at the widest point up to 300 cm, largest side up to 150 cm. Pošta's ordinary COD parcel (otkupni paket), under the universal-service terms: at most 10 kg, length plus girth at the widest point up to 3,000 mm and the largest side up to 1,500 mm, unless it is a bulky parcel (the units are read from the scanned page, where the text layer garbles them).",
+        "short_en": "Post Express 20 kg; COD parcel 10 kg",
         "value": 20,
         "unit": "kg",
         "quote": "Максимална маса Пост експрес пошиљке износи 20 kg за услуге „Данас за сутра\", „Данас за сутра-испорука у пошти\" и„Данас за данас\", док за услуге „Данас за сутра- испорука на пакетомату\" и„Данас за одмах\" максимална маса пошиљке износи 15 kg.",
@@ -280,6 +366,16 @@ export const CARRIERS = Object.freeze([
           {
             "quote": "Збир дужине u обима пошиљке нестандардних димензија на најширем месту попречно може бити највише 300 ст, с тим да највећа димензија може бити до. 150 ст.",
             "article": "Član 26"
+          },
+          {
+            "quote": "У складу са овим општим условима, највеffа маса пакета у унутрашњем и међународном поштанском cao6paћajy у пријемује 10 (десет) килограма.",
+            "article": "Član 33",
+            "source": "posta_ou_upu"
+          },
+          {
+            "quote": "ц унутрашњем поштанском cao6paћajy збир дужине и обима пакета на најширем месту попречно може бити највише 3000 шт, с тим да највећа димензија може бити до 1500 тт, изузев ако је у питању гломазни пакет.",
+            "article": "Član 33",
+            "source": "posta_ou_upu"
           }
         ]
       }
@@ -287,9 +383,16 @@ export const CARRIERS = Object.freeze([
     "gaps": {
       "cod_payout_deadline": {
         "topic": "cod_payout_deadline",
-        "text_en": "No deadline for paying the collected COD amount to the sender (the terms only say it is remitted by payment order or postal money order).",
+        "text_en": "No deadline for paying the collected COD amount to the sender (the terms only say it is remitted by payment order or postal money order). The universal-service terms for Pošta's ordinary COD parcel (otkupni paket) name the ways too, by payment order, postal money order or PostNet money order, and give no deadline either.",
         "quote": "Откупни износ може се пошиљаоцу дозначити налогом за уплату и поштанском упутницом",
-        "source": "posta_ou_izvan_upu"
+        "source": "posta_ou_izvan_upu",
+        "extra_quotes": [
+          {
+            "quote": "Откупни износ може се пошиљаоцу дозначити налогом за уплату, поштанском упутницом и ПостНет упутницом.",
+            "article": "Član 35",
+            "source": "posta_ou_upu"
+          }
+        ]
       }
     }
   },

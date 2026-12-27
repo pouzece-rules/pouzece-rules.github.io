@@ -117,7 +117,13 @@ export function checkData(data) {
       if (NEGATIVE.test(gap.text_en || "") && !gap.not_stated) {
         problems.push(`${carrier.id}: gap for ${gap.topic} says the terms give no figure but has no not_stated`);
       }
-      const unbacked = unbackedNumbers(gap.text_en, backingQuotes(data, gap, gap.quote ? [gap.quote] : [], carrier.source_main));
+      for (const extra of gap.extra_quotes || []) {
+        if (extra.source && (!data.sources[extra.source] || !data.sources[extra.source].url)) {
+          problems.push(`${carrier.id}: gap for ${gap.topic} quote source ${extra.source} has no url`);
+        }
+      }
+      const gapQuotes = [...(gap.quote ? [gap.quote] : []), ...(gap.extra_quotes || []).map((extra) => extra.quote)];
+      const unbacked = unbackedNumbers(gap.text_en, backingQuotes(data, gap, gapQuotes, carrier.source_main));
       if (unbacked.length) {
         problems.push(`${carrier.id}: gap for ${gap.topic} has numbers no quote holds: ${unbacked.join(", ")}`);
       }

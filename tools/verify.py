@@ -253,9 +253,12 @@ for c in d["carriers"]:
             if g.get("source") != c["source_main"]:
                 fails.append(f"{lab}: quote source is not the carrier's terms")
             check(g["quote"], g["source"], lab)
-        check_absence(lab, {"texts": [g.get("text_en")], "not_stated": g.get("not_stated", False)}, g.get("topic"), c["source_main"], [g.get("quote")])
+        for i, e in enumerate(g.get("extra_quotes", [])):
+            check(e["quote"], e.get("source", c["source_main"]), f"{lab}.extra{i+1}")
+        gap_quotes = [g.get("quote", "")] + [e["quote"] for e in g.get("extra_quotes", [])]
+        check_absence(lab, {"texts": [g.get("text_en")], "not_stated": g.get("not_stated", False)}, g.get("topic"), c["source_main"], gap_quotes)
         check_numbers(lab, [("text_en", g.get("text_en"))],
-                      [g.get("quote", "")] + ([date_quote(c["source_main"])] if g.get("not_stated") else []))
+                      gap_quotes + ([date_quote(c["source_main"])] if g.get("not_stated") else []))
     if sorted(gap_topics) != nulls:
         fails.append(f"{c['id']}: null topics {nulls} but gaps for {sorted(map(str, gap_topics))}")
     for t, r in c["rules"].items():

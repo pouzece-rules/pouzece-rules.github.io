@@ -67,6 +67,8 @@ function assertCellMatchesData(cell) {
     assert.equal(cell.notPublished, gap.text_en);
     assert.equal(cell.quote, gap.quote);
     assert.equal(cell.source.url, RULES.sources[carrier.source_main].url);
+    assert.deepEqual(cell.extraQuotes.map((extra) => [extra.quote, extra.source ? extra.source.url : null]),
+      (gap.extra_quotes || []).map((extra) => [extra.quote, extra.source ? RULES.sources[extra.source].url : null]));
     return;
   }
   assert.equal(cell.published, true, `${cell.carrierId}/${cell.topic}`);
@@ -258,7 +260,13 @@ test("every rule on the page shows its short answer, its exact quotes and its do
         assert.ok(shown.texts.includes(cell.notPublished));
         // A gap shows what the terms say instead, when its note quotes it, and nothing else.
         const gap = jsonGap(carrierId, topic);
-        assert.deepEqual(shown.elements.filter((element) => element.tag === "blockquote").map((element) => element.textContent), gap.quote ? [gap.quote] : []);
+        const gapQuotes = [...(gap.quote ? [gap.quote] : []), ...(gap.extra_quotes || []).map((extra) => extra.quote)];
+        assert.deepEqual(shown.elements.filter((element) => element.tag === "blockquote").map((element) => element.textContent), gapQuotes);
+        for (const extra of gap.extra_quotes || []) {
+          if (extra.source) {
+            assert.ok(shown.hrefs.includes(RULES.sources[extra.source].url), `${carrierId}/${topic} shows no link to ${extra.source}.`);
+          }
+        }
       } else {
         for (const quote of quotesOf(rule)) {
           assert.ok(shown.texts.includes(quote), `${carrierId}/${topic} does not show the quote: ${quote}`);
@@ -343,4 +351,14 @@ test("Pošta's attempts answer keeps the two services apart, each quoted from th
   const other = shown.hrefs.indexOf(RULES.sources.posta_ou_upu.url);
   assert.ok(own >= 0 && other > own, "The universal-service document is not shown after the Post Express one.");
   App.page.hideRule();
+});
+
+test("every Pošta topic also quotes the universal-service terms for the ordinary COD parcel", () => {
+  const carrier = jsonCarrier("post_express");
+  for (const topic of TOPIC_IDS) {
+    const item = carrier.rules[topic] || jsonGap("post_express", topic);
+    const universal = (item.extra_quotes || []).filter((extra) => extra.source === "posta_ou_upu");
+    assert.ok(universal.length > 0, `post_express/${topic} has no quote from the universal-service terms`);
+    assert.match(item.answer_en || item.text_en, /universal-service (?:general )?terms/, `post_express/${topic} does not say what the universal-service terms give`);
+  }
 });

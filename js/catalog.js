@@ -141,6 +141,7 @@ export function ruleCell(carrierId, topicId) {
       // What the terms do say instead, such as how the cash is paid out but not when.
       out.quote = gap.quote;
     }
+    out.extraQuotes = (gap.extra_quotes || []).map((extra) => extraQuote(extra, carrier.sourceMain));
     return out;
   }
   const out = {

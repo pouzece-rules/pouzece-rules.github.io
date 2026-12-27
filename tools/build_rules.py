@@ -121,13 +121,15 @@ def extra_quote(src, art, start, end, other=None):
         q["source"] = other
     return q
 
-def G(src, topic, text_en, start=None, end=None, not_stated=False):
+def G(src, topic, text_en, start=None, end=None, not_stated=False, extra=()):
     """One topic the terms do not cover: what is missing and, when the note says what the
     terms do say instead, the quote that shows it. not_stated as in R()."""
     g = dict(topic=topic, text_en=text_en)
     if start:
         g["quote"] = cut(src, start, end)
         g["source"] = src
+    if extra:
+        g["extra_quotes"] = [extra_quote(src, *x) for x in extra]
     if not_stated:
         g["not_stated"] = True
     return g
@@ -158,35 +160,56 @@ carriers.append(dict(id="post_express", name="Post Express (Pošta Srbije d.o.o.
                ("Član 35", "Откупни пакет је регистрована поштанска пошиљка", "у корист пошиљаоца тог пакета.", "posta_ou_upu"),
                ("Član 66", "Покушај доставе се, по правилу, врши само једанпут", "није другачије одређено.", "posta_ou_upu")]),
     "storage_period": R(P, "Član 35",
-        "Post Express items are held at the post office for 5 working days, counted from the day after the arrival notice is left. In a parcel locker an item waits 2 working days, then goes to the delivering post office, where it is held until the end of the post office period.",
+        "Post Express items are held at the post office for 5 working days, counted from the day after the arrival notice is left. In a parcel locker an item waits 2 working days, then goes to the delivering post office, where it is held until the end of the post office period. "
+        "Pošta's ordinary COD parcel (otkupni paket), a universal service: the universal-service terms give the same 5 working days at the post office, counted from the day after the arrival notice, which may also be an SMS, Viber message or e-mail, and 2 working days in a parcel locker; the recipient may ask for storage beyond these periods, up to 30 days.",
         "5 working days, 2 in a parcel locker",
         "5 (пет) радних дана", "користе поштански преградак;", value=5, unit="working_days",
         extra=[("Član 35", "Рокови за чување поштанских пошиљака теку од наредног дана", "извештаја о приспећу пошиљака"),
                ("Član 35", "Поштанске пошиљке из овин општих услова чувају се у пакетоматима", "радна дана од дана приспећа у пакетомат"),
-               ("Član 35", "након чега се отпремају у испоручну пошту", "до истека рока предвиђеног.")]),
+               ("Član 35", "након чега се отпремају у испоручну пошту", "до истека рока предвиђеног."),
+               ('Član 71', 'Поштанске пошиљке, осим судских писама, чувају се у пошти 5 (пет) радних дана,', 'Поштанске пошиљке, осим судских писама, чувају се у пошти 5 (пет) радних дана,', 'posta_ou_upu'),
+               ('Član 71', 'Рокови за чување поштанских пошиљака теку од наредног дана од дана достављања обавештења о приспећу пошиљаке (извештај о приспећу пошиљке, СМС/Вибер порука, имејл и др.),', 'Рокови за чување поштанских пошиљака теку од наредног дана од дана достављања обавештења о приспећу пошиљаке (извештај о приспећу пошиљке, СМС/Вибер порука, имејл и др.),', 'posta_ou_upu'),
+               ('Član 71', 'Поштанске пошиљке чувају се у пакетоматима 2 (два) радна дана од дана приспећа у пакетомат, након чега се отпремају у испоручну пошту надлежну за пуњење пакетомата, где се чувају до истека рока предвиђеног за чување пошиљака у испоручној пошти, у складу са ставом 1. овог члана.', 'Поштанске пошиљке чувају се у пакетоматима 2 (два) радна дана од дана приспећа у пакетомат, након чега се отпремају у испоручну пошту надлежну за пуњење пакетомата, где се чувају до истека рока предвиђеног за чување пошиљака у испоручној пошти, у складу са ставом 1. овог члана.', 'posta_ou_upu'),
+               ('Član 42', '1) чување регистроване пошиљке у пошти, ван прописаних рокова, али не дуже од 30 дана;', '1) чување регистроване пошиљке у пошти, ван прописаних рокова, али не дуже од 30 дана;', 'posta_ou_upu')]),
     "refused_return": R(P, "Član 22",
-        "If the recipient refuses, the item is returned to the sender at the latest on the next working day (unless the sender instructed otherwise). On return postage, the terms say all registered items are subject to return postage when Pošta is not at fault, except Post Express items whose postage the sender paid.",
-        "Back to the sender by the next working day",
+        "If the recipient refuses, the item is returned to the sender at the latest on the next working day (unless the sender instructed otherwise). On return postage, the terms say all registered items are subject to return postage when Pošta is not at fault, except Post Express items whose postage the sender paid. "
+        "Pošta's ordinary COD parcel (otkupni paket), a universal service: the universal-service terms return a refused parcel to the sender's address unless the sender instructed otherwise, without naming a day, and the sender pays return postage when Pošta is not at fault: the postage charged at posting, less the price of extra services not performed.",
+        "Post Express: back to the sender by the next working day",
         "Пеуручена пошиљка се, ако пошиљалац", "1) прималац одбио пријем;",
-        extra=[("Član 37", "Све регистроване поштанске пошиљке, осим Пост експрес", "није одговорна Пошта Србије.")]),
+        extra=[("Član 37", "Све регистроване поштанске пошиљке, осим Пост експрес", "није одговорна Пошта Србије."),
+               ('Član 69', 'враћају се на адресу пошиљаоца, којаје означена на пошиљци, у следећuм случајевима: - прималац одбио пријем;', 'враћају се на адресу пошиљаоца, којаје означена на пошиљци, у следећuм случајевима: - прималац одбио пријем;', 'posta_ou_upu'),
+               ('Član 45', 'За враТiене неуручене регистроване пошиљке из унутрашњег и међународног поштанског cao6paћaja, ако за њихово неуручење није одговорна Пошта Србије, од пошиљаоца се приликом уручења наплаћуј е повратна поштарина у складу са ценовником и другим актима Поште Србије.', 'За враТiене неуручене регистроване пошиљке из унутрашњег и међународног поштанског cao6paћaja, ако за њихово неуручење није одговорна Пошта Србије, од пошиљаоца се приликом уручења наплаћуј е повратна поштарина у складу са ценовником и другим актима Поште Србије.', 'posta_ou_upu'),
+               ('Član 45', 'У унутрашњем поштанском саобраћају за враћање неуручених поштанских пошиљака наплаћује се поштарина као приликом пријема, умањена за цену неизвршених допунских услуга.', 'У унутрашњем поштанском саобраћају за враћање неуручених поштанских пошиљака наплаћује се поштарина као приликом пријема, умањена за цену неизвршених допунских услуга.', 'posta_ou_upu')]),
     "recipient_inspection": R(P, "Član 21",
-        "No. All items are handed over closed; the recipient cannot have them opened to check the contents.",
+        "No. All items are handed over closed; the recipient cannot have them opened to check the contents. "
+        "The universal-service terms for Pošta's ordinary COD parcel (otkupni paket) say the same, and a COD item is handed over only after the COD amount is paid.",
         "No, handed over closed",
-        "Све пошиљке се уручују затворене", "на захтев примаоца."),
+        "Све пошиљке се уручују затворене", "на захтев примаоца.",
+        extra=[('Član 65', 'Све пошиљке се уручују затворене без могућности отварања ради провере садржине пошиљке на зактев примаоца.', 'Све пошиљке се уручују затворене без могућности отварања ради провере садржине пошиљке на зактев примаоца.', 'posta_ou_upu'),
+               ('Član 65', 'Откупна и оцарињена пошиљка уручује се примаоцу, пуномоћuику или овлашћеном лицу уз претходну наплату откупног износа или износа којим је пошиљка оптерећена', 'Откупна и оцарињена пошиљка уручује се примаоцу, пуномоћuику или овлашћеном лицу уз претходну наплату откупног износа или износа којим је пошиљка оптерећена', 'posta_ou_upu')]),
     "liability_no_declared_value": R(P, "Član 43",
-        "Loss or total damage of a registered item without declared value: ten times the postage charged.",
+        "Loss or total damage of a registered item without declared value: ten times the postage charged. "
+        "The universal-service terms, which cover Pošta's ordinary parcels, give the same: ten times the postage charged.",
         "Ten times the postage charged",
-        "губитак или потпуно оштећење регистроване", "износ наплаћене поштарине;"),
+        "губитак или потпуно оштећење регистроване", "износ наплаћене поштарине;",
+        extra=[('Član 81', '3) губитак или потпуно оштећење регистроване поштанске пошиљке - десетоструки износ наплаћене поштарине;', '3) губитак или потпуно оштећење регистроване поштанске пошиљке - десетоструки износ наплаћене поштарине;', 'posta_ou_upu')]),
     "liability_declared_value": R(P, "Član 43",
-        "Loss or total damage of a declared-value item: the declared amount plus the postage charged for that item.",
+        "Loss or total damage of a declared-value item: the declared amount plus the postage charged for that item. "
+        "Pošta's ordinary COD parcel (otkupni paket) is a registered item with declared value, and the universal-service terms give the same for it: the declared amount plus the postage charged.",
         "Declared value plus postage",
-        "губитак или потпуно оштећење вредносне", "поштарине за ту пошиљку;"),
+        "губитак или потпуно оштећење вредносне", "поштарине за ту пошиљку;",
+        extra=[('Član 81', '1) губитак или потпуно оштећење пошиљке вредносне поштанске пошиљке - износ означен на пошиљци увећан за износ наплаћене поштарине за ту пошиљку;', '1) губитак или потпуно оштећење пошиљке вредносне поштанске пошиљке - износ означен на пошиљци увећан за износ наплаћене поштарине за ту пошиљку;', 'posta_ou_upu'),
+               ('Član 35', 'Откупни пакет је регистрована поштанска пошиљка', 'у корист пошиљаоца тог пакета.', 'posta_ou_upu')]),
     "complaint_deadline": R(P, "Član 38",
-        "Domestic complaints: within 60 days counted from the day after posting. Damage or missing contents: the recipient complains on delivery, at the latest the next working day.",
+        "Domestic complaints: within 60 days counted from the day after posting. Damage or missing contents: the recipient complains on delivery, at the latest the next working day. "
+        "The universal-service terms set the same two deadlines for Pošta's ordinary COD parcel (otkupni paket).",
         "60 days from the day after posting",
         "изјавити рекламацију Пошти Србије у року од 60", "од дана предаје поштанске пошиљке.", value=60, unit="days",
-        extra=[("Član 40", "Прималац или овлашћено лице може да изјави рекламацију због оштећења", "најкасније наредног радног дана.")]),
-    "prohibited_contents": R(P, "Član 15", PROHIB_EN.format(animals=" (bees, leeches and silkworms are allowed in domestic express items)"),
+        extra=[("Član 40", "Прималац или овлашћено лице може да изјави рекламацију због оштећења", "најкасније наредног радног дана."),
+               ('Član 76', 'изјавити рекламацију Пошти Србије у року од 60 (шездесет) дана у унутрашњем поштанском саобраћају и у року од 6 (шест) месеци у међународном поштанском саобраћају, рачунајуriи од наредног дана од дана предаје поштанске пошиљке.', 'изјавити рекламацију Пошти Србије у року од 60 (шездесет) дана у унутрашњем поштанском саобраћају и у року од 6 (шест) месеци у међународном поштанском саобраћају, рачунајуriи од наредног дана од дана предаје поштанске пошиљке.', 'posta_ou_upu'),
+               ('Član 76', 'У случајевима оштећења или умањења садржине поштанске пошиљке корисник или овлашћено лице може изјавити рекламацију Пошти Србије одмах приликом уручења пошиљке или најкасније наредног радног дана од дана уручења пошиљке.', 'У случајевима оштећења или умањења садржине поштанске пошиљке корисник или овлашћено лице може изјавити рекламацију Пошти Србије одмах приликом уручења пошиљке или најкасније наредног радног дана од дана уручења пошиљке.', 'posta_ou_upu')]),
+    "prohibited_contents": R(P, "Član 15", PROHIB_EN.format(animals=" (bees, leeches and silkworms are allowed in domestic express items)") + " "
+        "The universal-service terms for Pošta's ordinary COD parcel (otkupni paket) have the same list, with two differences: dangerous substances whose handling a special law or an international act regulates are not banned, and live animals are banned with no exception for bees, leeches or silkworms.",
         "Dangerous and harmful substances, and more",
         "Забрањено је слање поштанских пошиљака које садрже:", "оштетити друге поштанске пошиљке,",
         extra=items("Član 15", [
@@ -196,17 +219,22 @@ carriers.append(dict(id="post_express", name="Post Express (Pošta Srbije d.o.o.
             ("5) новад, кованице", "осим у вредносним пошиљкама;"),
             ("б) живе животиње, осим пчела", "у унутрашњем cao6paћajy;"),
             ("7) предмете чиј и ј е увоз", "забрањено другим прописима."),
-        ])),
+        ]) + [('Član 58', 'осим материја у вези са којима је поступање уређено посебним законом, међународном конвенцијом и другим међународним актима;', 'осим материја у вези са којима је поступање уређено посебним законом, међународном конвенцијом и другим међународним актима;', 'posta_ou_upu'),
+               ('Član 58', 'б) живе животиње; 7) предмете чији је увоз забрањен у држави у коју се шаље; 8) друге материје, односно предмете чије слањеје забрањено другим прописима.', 'б) живе животиње; 7) предмете чији је увоз забрањен у држави у коју се шаље; 8) друге материје, односно предмете чије слањеје забрањено другим прописима.', 'posta_ou_upu')]),
     "max_dimensions_weight": R(P, "Član 26",
-        "Post Express: max 20 kg for 'Danas za sutra', 'Danas za sutra - isporuka u pošti' and 'Danas za danas'; max 15 kg for 'Danas za sutra - isporuka na paketomatu' (parcel locker) and 'Danas za odmah'. Above 20 kg, up to 50 kg, only where there are technical means to accept and handle it. Standard max size 60x50x50 cm; larger items are non-standard: length plus girth at the widest point up to 300 cm, largest side up to 150 cm.",
-        "20 kg, 60 x 50 x 50 cm",
+        "Post Express: max 20 kg for 'Danas za sutra', 'Danas za sutra - isporuka u pošti' and 'Danas za danas'; max 15 kg for 'Danas za sutra - isporuka na paketomatu' (parcel locker) and 'Danas za odmah'. Above 20 kg, up to 50 kg, only where there are technical means to accept and handle it. Standard max size 60x50x50 cm; larger items are non-standard: length plus girth at the widest point up to 300 cm, largest side up to 150 cm. "
+        "Pošta's ordinary COD parcel (otkupni paket), under the universal-service terms: at most 10 kg, length plus girth at the widest point up to 3,000 mm and the largest side up to 1,500 mm, unless it is a bulky parcel (the units are read from the scanned page, where the text layer garbles them).",
+        "Post Express 20 kg; COD parcel 10 kg",
         "Максимална маса Пост експрес пошиљке износи 20 kg", "максимална маса пошиљке износи 15 kg.", value=20, unit="kg",
         extra=[("Član 26", "Пост експрес пошиљке чија је маса већа од 20 kg", "не може бити већа од 50 kg."),
                ("Član 26", "Максималне димензије Пост експрес пошиљке износе", "нестандардних димензија."),
-               ("Član 26", "Збир дужине u обима пошиљке нестандардних димензија", "до. 150 ст.")]),
+               ("Član 26", "Збир дужине u обима пошиљке нестандардних димензија", "до. 150 ст."),
+               ('Član 33', 'У складу са овим општим условима, највеffа маса пакета у унутрашњем и међународном поштанском cao6paћajy у пријемује 10 (десет) килограма.', 'У складу са овим општим условима, највеffа маса пакета у унутрашњем и међународном поштанском cao6paћajy у пријемује 10 (десет) килограма.', 'posta_ou_upu'),
+               ('Član 33', 'ц унутрашњем поштанском cao6paћajy збир дужине и обима пакета на најширем месту попречно може бити највише 3000 шт, с тим да највећа димензија може бити до 1500 тт, изузев ако је у питању гломазни пакет.', 'ц унутрашњем поштанском cao6paћajy збир дужине и обима пакета на најширем месту попречно може бити највише 3000 шт, с тим да највећа димензија може бити до 1500 тт, изузев ако је у питању гломазни пакет.', 'posta_ou_upu')]),
 }, gaps=[
-    G(P, "cod_payout_deadline", "No deadline for paying the collected COD amount to the sender (the terms only say it is remitted by payment order or postal money order).",
-      "Откупни износ може се пошиљаоцу дозначити", "налогом за уплату и поштанском упутницом"),
+    G(P, "cod_payout_deadline", "No deadline for paying the collected COD amount to the sender (the terms only say it is remitted by payment order or postal money order). The universal-service terms for Pošta's ordinary COD parcel (otkupni paket) name the ways too, by payment order, postal money order or PostNet money order, and give no deadline either.",
+      "Откупни износ може се пошиљаоцу дозначити", "налогом за уплату и поштанском упутницом",
+      extra=[('Član 35', 'Откупни износ може се пошиљаоцу дозначити налогом за уплату, поштанском упутницом и ПостНет упутницом.', 'Откупни износ може се пошиљаоцу дозначити налогом за уплату, поштанском упутницом и ПостНет упутницом.', 'posta_ou_upu')]),
 ]))
 
 # ---------------- D Express ----------------
