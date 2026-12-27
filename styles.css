@@ -104,6 +104,8 @@ p { margin: 0; }
 .doc-meta > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; }
 .doc-meta dt { color: var(--muted); }
 .doc-meta dd { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+/* A second document's quotes start a new group under the first document. */
+.doc-meta + .quote { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
 .doc-link::after { content: ""; display: inline-block; width: 12px; height: 12px; margin-left: 4px; vertical-align: -1px; background: currentColor; -webkit-mask: var(--icon-external) center / contain no-repeat; mask: var(--icon-external) center / contain no-repeat; }
 
 /* One topic for every carrier, on narrow screens in place of the matrix. */
