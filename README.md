@@ -27,8 +27,10 @@ Live site: https://pouzece-rules.github.io/
   City Express, AKS Express Kurir, BEX Express), ten topics, 42 published rules and 8 gaps.
   Each rule has an English answer (`answer_en`), a short answer for its cell (`short_en`),
   and verbatim quotes with their article and source document (a quote from another document
-  names it: Pošta's ordinary COD parcel up to 10 kg is a universal service, so its delivery
-  attempts are quoted from the universal-service terms); every fact in the answers
+  names it: Pošta's ordinary COD parcel up to 10 kg is a universal service, so every Pošta
+  topic also quotes the universal-service terms for it, and its weight limit reads 10 kg
+  under those terms and 31.5 kg under the terms outside the universal service, the same
+  limit and sentence the desk uses); every fact in the answers
   comes from those quotes, and `tools/verify.py` fails on any number in them that the quotes
   do not hold. Each gap names its topic and, where the note says what the terms say
   instead, quotes it. An answer that says the terms give no figure, such as no number of
@@ -110,7 +112,9 @@ The tests use the real runtime and the real page code with a scripted model, and
   the dialogs and the consent card (from the agentify-website template);
 - `tests/rules.test.mjs`: every rule on the page and in every action result carries its exact
   quote and its own document's link, every gap carries its note and quote, and no answer
-  holds a number its quotes do not;
+  holds a number its quotes do not; every Pošta topic names the 10 kg border of the universal
+  service; the COD parcel weight limit equals the desk's `max_kg` from the same sentence
+  (reads the desk from `POUZECE_DESK_DIR` or a sibling `pouzece-desk` folder, skipped without it);
 - `tests/bridge.test.mjs`: other sites get the same two reads, and only public data.
 
 To check the data against the documents themselves (every quote found verbatim in its

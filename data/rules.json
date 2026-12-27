@@ -150,7 +150,7 @@
      "not_stated": true
     },
     "storage_period": {
-     "answer_en": "Post Express items are held at the post office for 5 working days, counted from the day after the arrival notice is left. In a parcel locker an item waits 2 working days, then goes to the delivering post office, where it is held until the end of the post office period. Pošta's ordinary COD parcel (otkupni paket), a universal service: the universal-service terms give the same 5 working days at the post office, counted from the day after the arrival notice, which may also be an SMS, Viber message or e-mail, and 2 working days in a parcel locker; the recipient may ask for storage beyond these periods, up to 30 days.",
+     "answer_en": "Post Express items are held at the post office for 5 working days, counted from the day after the arrival notice is left. In a parcel locker an item waits 2 working days, then goes to the delivering post office, where it is held until the end of the post office period. Pošta's ordinary COD parcel (otkupni paket) up to 10 kg (universal service): the universal-service terms give the same 5 working days at the post office, counted from the day after the arrival notice, which may also be an SMS, Viber message or e-mail, and 2 working days in a parcel locker; the recipient may ask for storage beyond these periods, up to 30 days.",
      "short_en": "5 working days, 2 in a parcel locker",
      "value": 5,
      "unit": "working_days",
@@ -158,6 +158,11 @@
      "source": "posta_ou_izvan_upu",
      "article": "Član 35",
      "extra_quotes": [
+      {
+       "quote": "3) пријем, усмеравање, пренос и уручење пакета масе до 10 (десет) килограма;",
+       "article": "Član 7",
+       "source": "posta_ou_upu"
+      },
       {
        "quote": "Рокови за чување поштанских пошиљака теку од наредног дана од дана остављања извештаја о приспећу пошиљака",
        "article": "Član 35"
@@ -193,7 +198,7 @@
      ]
     },
     "refused_return": {
-     "answer_en": "If the recipient refuses, the item is returned to the sender at the latest on the next working day (unless the sender instructed otherwise). On return postage, the terms say all registered items are subject to return postage when Pošta is not at fault, except Post Express items whose postage the sender paid. Pošta's ordinary COD parcel (otkupni paket), a universal service: the universal-service terms return a refused parcel to the sender's address unless the sender instructed otherwise, without naming a day, and the sender pays return postage when Pošta is not at fault: the postage charged at posting, less the price of extra services not performed.",
+     "answer_en": "If the recipient refuses, the item is returned to the sender at the latest on the next working day (unless the sender instructed otherwise). On return postage, the terms say all registered items are subject to return postage when Pošta is not at fault, except Post Express items whose postage the sender paid. Pošta's ordinary COD parcel (otkupni paket) up to 10 kg (universal service): the universal-service terms return a refused parcel to the sender's address unless the sender instructed otherwise, without naming a day, and the sender pays return postage when Pošta is not at fault: the postage charged at posting, less the price of extra services not performed.",
      "short_en": "Post Express: back to the sender by the next working day",
      "value": null,
      "unit": null,
@@ -201,6 +206,11 @@
      "source": "posta_ou_izvan_upu",
      "article": "Član 22",
      "extra_quotes": [
+      {
+       "quote": "3) пријем, усмеравање, пренос и уручење пакета масе до 10 (десет) килограма;",
+       "article": "Član 7",
+       "source": "posta_ou_upu"
+      },
       {
        "quote": "Све регистроване поштанске пошиљке, осим Пост експрес пошиљака за које је пошиљалац платио поштарину, подлежу плаћању повратне поштарине, ако за њиково неуручење није одговорна Пошта Србије.",
        "article": "Član 37"
@@ -223,7 +233,7 @@
      ]
     },
     "recipient_inspection": {
-     "answer_en": "No. All items are handed over closed; the recipient cannot have them opened to check the contents. The universal-service terms for Pošta's ordinary COD parcel (otkupni paket) say the same, and a COD item is handed over only after the COD amount is paid.",
+     "answer_en": "No. All items are handed over closed; the recipient cannot have them opened to check the contents. The universal-service terms for Pošta's ordinary COD parcel (otkupni paket) up to 10 kg (universal service) say the same, and a COD item is handed over only after the COD amount is paid.",
      "short_en": "No, handed over closed",
      "value": null,
      "unit": null,
@@ -231,6 +241,11 @@
      "source": "posta_ou_izvan_upu",
      "article": "Član 21",
      "extra_quotes": [
+      {
+       "quote": "3) пријем, усмеравање, пренос и уручење пакета масе до 10 (десет) килограма;",
+       "article": "Član 7",
+       "source": "posta_ou_upu"
+      },
       {
        "quote": "Све пошиљке се уручују затворене без могућности отварања ради провере садржине пошиљке на зактев примаоца.",
        "article": "Član 65",
@@ -244,7 +259,7 @@
      ]
     },
     "liability_no_declared_value": {
-     "answer_en": "Loss or total damage of a registered item without declared value: ten times the postage charged. The universal-service terms, which cover Pošta's ordinary parcels, give the same: ten times the postage charged.",
+     "answer_en": "Loss or total damage of a registered item without declared value: ten times the postage charged. The universal-service terms, which cover Pošta's ordinary COD parcel up to 10 kg (universal service), give the same: ten times the postage charged.",
      "short_en": "Ten times the postage charged",
      "value": null,
      "unit": null,
@@ -253,6 +268,11 @@
      "article": "Član 43",
      "extra_quotes": [
       {
+       "quote": "3) пријем, усмеравање, пренос и уручење пакета масе до 10 (десет) килограма;",
+       "article": "Član 7",
+       "source": "posta_ou_upu"
+      },
+      {
        "quote": "3) губитак или потпуно оштећење регистроване поштанске пошиљке - десетоструки износ наплаћене поштарине;",
        "article": "Član 81",
        "source": "posta_ou_upu"
@@ -260,7 +280,7 @@
      ]
     },
     "liability_declared_value": {
-     "answer_en": "Loss or total damage of a declared-value item: the declared amount plus the postage charged for that item. Pošta's ordinary COD parcel (otkupni paket) is a registered item with declared value, and the universal-service terms give the same for it: the declared amount plus the postage charged.",
+     "answer_en": "Loss or total damage of a declared-value item: the declared amount plus the postage charged for that item. Pošta's ordinary COD parcel (otkupni paket) up to 10 kg (universal service) is a registered item with declared value, and the universal-service terms give the same for it: the declared amount plus the postage charged.",
      "short_en": "Declared value plus postage",
      "value": null,
      "unit": null,
@@ -268,6 +288,11 @@
      "source": "posta_ou_izvan_upu",
      "article": "Član 43",
      "extra_quotes": [
+      {
+       "quote": "3) пријем, усмеравање, пренос и уручење пакета масе до 10 (десет) килограма;",
+       "article": "Član 7",
+       "source": "posta_ou_upu"
+      },
       {
        "quote": "1) губитак или потпуно оштећење пошиљке вредносне поштанске пошиљке - износ означен на пошиљци увећан за износ наплаћене поштарине за ту пошиљку;",
        "article": "Član 81",
@@ -281,7 +306,7 @@
      ]
     },
     "complaint_deadline": {
-     "answer_en": "Domestic complaints: within 60 days counted from the day after posting. Damage or missing contents: the recipient complains on delivery, at the latest the next working day. The universal-service terms set the same two deadlines for Pošta's ordinary COD parcel (otkupni paket).",
+     "answer_en": "Domestic complaints: within 60 days counted from the day after posting. Damage or missing contents: the recipient complains on delivery, at the latest the next working day. The universal-service terms set the same two deadlines for Pošta's ordinary COD parcel (otkupni paket) up to 10 kg (universal service).",
      "short_en": "60 days from the day after posting",
      "value": 60,
      "unit": "days",
@@ -289,6 +314,11 @@
      "source": "posta_ou_izvan_upu",
      "article": "Član 38",
      "extra_quotes": [
+      {
+       "quote": "3) пријем, усмеравање, пренос и уручење пакета масе до 10 (десет) килограма;",
+       "article": "Član 7",
+       "source": "posta_ou_upu"
+      },
       {
        "quote": "Прималац или овлашћено лице може да изјави рекламацију због оштећења или умањења садржаја регистроване пошиљке одмах приликом уручења, а најкасније наредног радног дана.",
        "article": "Član 40"
@@ -306,7 +336,7 @@
      ]
     },
     "prohibited_contents": {
-     "answer_en": "The terms ban parcels containing: dangerous or harmful substances, and items that can endanger people or damage other parcels; narcotics and psychotropic substances, unless sender and recipient are authorised; pornographic material showing the sexual exploitation of children, or sexual acts with animals or necrophilia; products or substances that can damage other parcels or postal equipment; money, coins, banknotes, securities, precious metals and valuable jewellery, except in declared-value items; live animals (bees, leeches and silkworms are allowed in domestic express items); items whose import is banned in the destination country; other items banned by other regulations. The universal-service terms for Pošta's ordinary COD parcel (otkupni paket) have the same list, with two differences: dangerous substances whose handling a special law or an international act regulates are not banned, and live animals are banned with no exception for bees, leeches or silkworms.",
+     "answer_en": "The terms ban parcels containing: dangerous or harmful substances, and items that can endanger people or damage other parcels; narcotics and psychotropic substances, unless sender and recipient are authorised; pornographic material showing the sexual exploitation of children, or sexual acts with animals or necrophilia; products or substances that can damage other parcels or postal equipment; money, coins, banknotes, securities, precious metals and valuable jewellery, except in declared-value items; live animals (bees, leeches and silkworms are allowed in domestic express items); items whose import is banned in the destination country; other items banned by other regulations. The universal-service terms for Pošta's ordinary COD parcel (otkupni paket) up to 10 kg (universal service) have the same list, with two differences: dangerous substances whose handling a special law or an international act regulates are not banned, and live animals are banned with no exception for bees, leeches or silkworms.",
      "short_en": "Dangerous and harmful substances, and more",
      "value": null,
      "unit": null,
@@ -339,6 +369,11 @@
        "article": "Član 15"
       },
       {
+       "quote": "3) пријем, усмеравање, пренос и уручење пакета масе до 10 (десет) килограма;",
+       "article": "Član 7",
+       "source": "posta_ou_upu"
+      },
+      {
        "quote": "осим материја у вези са којима је поступање уређено посебним законом, међународном конвенцијом и другим међународним актима;",
        "article": "Član 58",
        "source": "posta_ou_upu"
@@ -351,14 +386,19 @@
      ]
     },
     "max_dimensions_weight": {
-     "answer_en": "Post Express: max 20 kg for 'Danas za sutra', 'Danas za sutra - isporuka u pošti' and 'Danas za danas'; max 15 kg for 'Danas za sutra - isporuka na paketomatu' (parcel locker) and 'Danas za odmah'. Above 20 kg, up to 50 kg, only where there are technical means to accept and handle it. Standard max size 60x50x50 cm; larger items are non-standard: length plus girth at the widest point up to 300 cm, largest side up to 150 cm. Pošta's ordinary COD parcel (otkupni paket), under the universal-service terms: at most 10 kg, length plus girth at the widest point up to 3,000 mm and the largest side up to 1,500 mm, unless it is a bulky parcel (the units are read from the scanned page, where the text layer garbles them).",
-     "short_en": "Post Express 20 kg; COD parcel 10 kg",
+     "answer_en": "Post Express: max 20 kg for 'Danas za sutra', 'Danas za sutra - isporuka u pošti' and 'Danas za danas'; max 15 kg for 'Danas za sutra - isporuka na paketomatu' (parcel locker) and 'Danas za odmah'. Above 20 kg, up to 50 kg, only where there are technical means to accept and handle it. Standard max size 60x50x50 cm; larger items are non-standard: length plus girth at the widest point up to 300 cm, largest side up to 150 cm. Pošta's ordinary COD parcel (otkupni paket) up to 10 kg is a universal service, and the universal-service terms set at most 10 kg, length plus girth at the widest point up to 3,000 mm and the largest side up to 1,500 mm, unless it is a bulky parcel (the units are read from the scanned page, where the text layer garbles them). Over 10 kg, up to 31.5 kg, the parcel falls under the terms for services outside the universal service, which set the largest parcel weight at 31.5 kg.",
+     "short_en": "Post Express 20 kg; COD parcel 31.5 kg (universal service up to 10 kg)",
      "value": 20,
      "unit": "kg",
      "quote": "Максимална маса Пост експрес пошиљке износи 20 kg за услуге „Данас за сутра\", „Данас за сутра-испорука у пошти\" и„Данас за данас\", док за услуге „Данас за сутра- испорука на пакетомату\" и„Данас за одмах\" максимална маса пошиљке износи 15 kg.",
      "source": "posta_ou_izvan_upu",
      "article": "Član 26",
      "extra_quotes": [
+      {
+       "quote": "3) пријем, усмеравање, пренос и уручење пакета масе до 10 (десет) килограма;",
+       "article": "Član 7",
+       "source": "posta_ou_upu"
+      },
       {
        "quote": "Пост експрес пошиљке чија је маса већа од 20 kg за услуге „Данас за сутра\", „Данас за сутра- испорука у пошти\" и„Данас за данас\" примају се искључиво уколико постоје техничке могуЬности за пријем и манипулацију пошиљкама, при чему максимална маса пошиљке не може бити већа од 50 kg.",
        "article": "Član 26"
@@ -370,6 +410,10 @@
       {
        "quote": "Збир дужине u обима пошиљке нестандардних димензија на најширем месту попречно може бити највише 300 ст, с тим да највећа димензија може бити до. 150 ст.",
        "article": "Član 26"
+      },
+      {
+       "quote": "Највећа маса пакета је 31,5 килограма.",
+       "article": "Član 32"
       },
       {
        "quote": "У складу са овим општим условима, највеffа маса пакета у унутрашњем и међународном поштанском cao6paћajy у пријемује 10 (десет) килограма.",
@@ -387,10 +431,15 @@
    "gaps": [
     {
      "topic": "cod_payout_deadline",
-     "text_en": "No deadline for paying the collected COD amount to the sender (the terms only say it is remitted by payment order or postal money order). The universal-service terms for Pošta's ordinary COD parcel (otkupni paket) name the ways too, by payment order, postal money order or PostNet money order, and give no deadline either.",
+     "text_en": "No deadline for paying the collected COD amount to the sender (the terms only say it is remitted by payment order or postal money order). The universal-service terms for Pošta's ordinary COD parcel (otkupni paket) up to 10 kg (universal service) name the ways too, by payment order, postal money order or PostNet money order, and give no deadline either.",
      "quote": "Откупни износ може се пошиљаоцу дозначити налогом за уплату и поштанском упутницом",
      "source": "posta_ou_izvan_upu",
      "extra_quotes": [
+      {
+       "quote": "3) пријем, усмеравање, пренос и уручење пакета масе до 10 (десет) килограма;",
+       "article": "Član 7",
+       "source": "posta_ou_upu"
+      },
       {
        "quote": "Откупни износ може се пошиљаоцу дозначити налогом за уплату, поштанском упутницом и ПостНет упутницом.",
        "article": "Član 35",

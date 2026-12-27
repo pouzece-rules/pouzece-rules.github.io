@@ -360,5 +360,36 @@ test("every Pošta topic also quotes the universal-service terms for the ordinar
     const universal = (item.extra_quotes || []).filter((extra) => extra.source === "posta_ou_upu");
     assert.ok(universal.length > 0, `post_express/${topic} has no quote from the universal-service terms`);
     assert.match(item.answer_en || item.text_en, /universal-service (?:general )?terms/, `post_express/${topic} does not say what the universal-service terms give`);
+    // The universal service covers the COD parcel only up to 10 kg, so every topic names that limit
+    // and quotes the article that sets it.
+    assert.match(item.answer_en || item.text_en, /ordinary COD parcel (?:\(otkupni paket\) )?up to 10 kg/, `post_express/${topic} does not say the universal service covers the COD parcel up to 10 kg`);
+    assert.ok(universal.some((extra) => extra.article === "Član 7" && /пакета масе до 10/.test(extra.quote)), `post_express/${topic} does not quote the 10 kg limit of the universal service`);
   }
+});
+
+// The desk (pouzece-desk) sells Pošta's ordinary COD parcel up to its max_kg; the rules must give the
+// same weight limit for it, from the same sentence of the same document, and name the 10 kg border.
+// The desk checkout is read from POUZECE_DESK_DIR, or from a sibling folder named pouzece-desk.
+test("the COD parcel weight limit in the rules is the desk's max_kg, with the 10 kg universal-service border", async (t) => {
+  const deskDir = process.env.POUZECE_DESK_DIR
+    ? new URL(`file://${process.env.POUZECE_DESK_DIR.replace(/\/?$/, "/")}`)
+    : new URL("../../pouzece-desk/", import.meta.url);
+  let desk;
+  try {
+    desk = JSON.parse(await readFile(new URL("data/carriers.json", deskDir), "utf8"));
+  } catch {
+    t.skip(`no desk checkout at ${deskDir.pathname}; set POUZECE_DESK_DIR to run this check`);
+    return;
+  }
+  const parcel = desk.carriers.find((c) => c.id === "post_express").services.find((s) => s.id === "standard_parcel_cod");
+  const deskSource = desk.sources[parcel.max_kg_source];
+  const rule = jsonCarrier("post_express").rules.max_dimensions_weight;
+  const kg = String(parcel.max_kg);
+  assert.match(rule.answer_en, new RegExp(`up to ${kg.replace(".", "\\.")} kg`), `rules answer does not give the desk's ${kg} kg`);
+  assert.match(rule.short_en, new RegExp(`COD parcel ${kg.replace(".", "\\.")} kg`), `rules short answer does not give the desk's ${kg} kg`);
+  assert.match(rule.answer_en, /COD parcel \(otkupni paket\) up to 10 kg is a universal service/);
+  assert.match(rule.short_en, /universal service up to 10 kg/);
+  const same = (rule.extra_quotes || []).find((extra) => extra.quote === parcel.max_kg_quote);
+  assert.ok(same, `rules do not quote the desk's sentence ${parcel.max_kg_quote}`);
+  assert.equal(RULES.sources[same.source || rule.source].url, deskSource.url, "the limit is quoted from another document than the desk's");
 });
