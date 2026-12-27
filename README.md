@@ -114,8 +114,14 @@ The tests use the real runtime and the real page code with a scripted model, and
   quote and its own document's link, every gap carries its note and quote, and no answer
   holds a number its quotes do not; every Pošta topic names the 10 kg border of the universal
   service; the COD parcel weight limit equals the desk's `max_kg` from the same sentence
-  (reads the desk from `POUZECE_DESK_DIR` or a sibling `pouzece-desk` folder, skipped without it);
+  (reads the desk from `POUZECE_DESK_DIR` or a sibling `pouzece-desk` folder; skipped without
+  either, failed when `POUZECE_DESK_DIR` is set but the desk cannot be read);
 - `tests/bridge.test.mjs`: other sites get the same two reads, and only public data.
+
+CI (`.github/workflows/test.yml`) checks out the desk next to the rules, sets
+`POUZECE_DESK_DIR`, so the consistency test runs there and cannot be skipped, then runs the
+absence-search self-test. The default token reads the desk because it is a public
+repository; while the desk is private, that checkout step fails and so does CI.
 
 To check the data against the documents themselves (every quote found verbatim in its
 document, every number in every answer present in that rule's quotes, every gap on a topic

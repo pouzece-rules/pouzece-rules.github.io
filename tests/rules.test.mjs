@@ -377,7 +377,11 @@ test("the COD parcel weight limit in the rules is the desk's max_kg, with the 10
   let desk;
   try {
     desk = JSON.parse(await readFile(new URL("data/carriers.json", deskDir), "utf8"));
-  } catch {
+  } catch (error) {
+    // Named on purpose (CI sets it): a missing desk there is a failure, not a skip.
+    if (process.env.POUZECE_DESK_DIR) {
+      throw new Error(`POUZECE_DESK_DIR is set, but ${deskDir.pathname}data/carriers.json cannot be read: ${error.message}`);
+    }
     t.skip(`no desk checkout at ${deskDir.pathname}; set POUZECE_DESK_DIR to run this check`);
     return;
   }

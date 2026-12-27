@@ -1,0 +1,38 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out Pouzece Rules
+        uses: actions/checkout@v5
+
+      # The consistency test compares the COD parcel weight limit with the desk's data,
+      # so the desk is checked out next to the rules. The desk is public, so the default token reads it.
+      - name: Check out Pouzece Desk
+        uses: actions/checkout@v5
+        with:
+          repository: pouzece-desk/pouzece-desk.github.io
+          path: desk
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "26"
+
+      - name: Tests (with the desk, so the consistency test runs)
+        env:
+          POUZECE_DESK_DIR: ${{ github.workspace }}/desk
+        run: node --test "tests/*.test.mjs"
+
+      - name: Absence search self-test
+        run: python3 tools/verify.py --selftest
