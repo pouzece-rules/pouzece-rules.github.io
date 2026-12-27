@@ -1,14 +1,164 @@
 # Pouzece Rules
 
-Work in progress. An open agentic website that answers questions about Serbian couriers'
-published general terms for cash-on-delivery parcels (storage, returns, liability,
-complaints, prohibited contents), with a quote and a link for every answer.
+An open agentic website that answers a seller's questions about the general terms Serbian
+parcel carriers publish for cash-on-delivery (pouzeće) parcels: when the collected cash is
+paid out, delivery attempts, storage, refused parcels and who pays the return, inspection
+before paying, compensation with and without declared value, complaint deadlines, banned
+contents, and weight and size limits.
 
-data/rules.json is the source of truth. Check it against the documents it quotes:
+Every answer comes with the exact wording of the carrier's document and a link to it. Where
+a carrier's terms say nothing on a topic, the site says "Not published in the general terms"
+and what is missing. That is a finding in itself: none of the five carriers publishes a
+deadline for paying out the cash it collects.
+
+Live site: https://pouzece-rules.github.io/
+
+## What it is
+
+- **The page** (`index.html`): a carrier by topic table, with each rule's summary, exact
+  wording and document one click away. On narrow screens it becomes a topic picker with one
+  card per carrier. Each rule has its own link, such as
+  `https://pouzece-rules.github.io/#rule-aks-storage_period`.
+- **The assistant**: a chat in the page that runs in the visitor's browser on the visitor's
+  own LLM key (BYOK). It answers only from the site's actions, never from the model's own
+  knowledge. The visitor's messages, and the rules the assistant reads, go to the LLM
+  provider the visitor picks in the settings. Nothing goes to the carriers.
+- **Data**: `data/rules.json` is the source of truth: five carriers (Post Express, D Express,
+  City Express, AKS Express Kurir, BEX Express), ten topics, 42 published rules and 8 gaps,
+  each rule with a verbatim quote, its article and its source document.
+  `data/headlines.json` holds the short English answer shown in each cell, written only from
+  that rule's quotes; the build refuses any number in it that the rule's quotes or value do
+  not hold.
+
+### The agent network
+
+Network `carrier_rules`, front agent `carrier_rules_assistant`, default model
+`alibaba/qwen3.8-flash` on hosted Otari (the visitor can pick another provider and model).
+
+| Action | Effect | What it does | Wraps |
+| --- | --- | --- | --- |
+| `get_carrier_rules` | read | Rules for a carrier, a topic or both, each with short answer, summary, quotes, article, document link and date; gaps with their note. With no arguments, an overview of every carrier and topic. | `RulesPage.rules` → `catalog.getCarrierRules` |
+| `compare_topic` | read | One topic across every carrier, with carriers grouped by the same answer and the list of carriers that do not publish it. | `RulesPage.compare` → `catalog.compareTopic` |
+| `show_rule_on_page` | write | Opens one rule in the table and in the topic view, and scrolls it into view. | `RulesPage.showRule` |
+
+There is no irreversible action. The assistant cannot give prices, track parcels, create
+shipments, contact carriers, give contract terms or give legal advice, and says so.
+
+### Other agent sites
+
+The network URL is `https://pouzece-rules.github.io/carrier_rules`. Other agent sites can run
+it from their own chat: their visitor sees a consent card first, and the network then gets
+the two reads that `bridge/bridge-actions.js` shares with every site (`callerOrigins: ["*"]`),
+since both return only the public terms the page shows:
+
+- `get_carrier_rules` with `{"carrierId"?: "post_express" | "d_express" | "city_express" | "aks" | "bex", "topic"?: "cod_payout_deadline" | "delivery_attempts" | "storage_period" | "refused_return" | "recipient_inspection" | "liability_no_declared_value" | "liability_declared_value" | "complaint_deadline" | "prohibited_contents" | "max_dimensions_weight"}`
+- `compare_topic` with `{"topic": <one of the topics above>}`
+
+`show_rule_on_page` stays on this site's own page. This network calls no partner site
+(`allowed_peers` is empty, `peer_policy.mode` is `closed`).
+
+## Build
+
+You need Node.js 22 or newer and a checkout of
+[cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web).
+
+    AGENTIC_WEB_DIR=/path/to/agentic-web node scripts/build.mjs          # writes everything
+    AGENTIC_WEB_DIR=/path/to/agentic-web node scripts/build.mjs --check  # the same, and fails on any problem
+
+`scripts/build-data.mjs` checks `data/rules.json` against `data/headlines.json` and writes
+`data/rules.js`. Then the agentify-website build turns `carrier_rules.hocon` into
+`carrier_rules.network.json` and writes `agent-mcp.json`, `.well-known/nsdeploy*.json`,
+`bridge/action-bridge.html` and `bridge/agent-manifest.json`. Do not edit those files, or
+`data/rules.js`, by hand.
+
+## Check it
+
+    node --test "tests/*.test.mjs"
+
+The tests use the real runtime and the real page code with a scripted model, and call no LLM:
+
+- `tests/agentified.test.mjs`: the network, the manifest, each action, the page's own clicks,
+  the dialogs and the consent card (from the agentify-website template);
+- `tests/rules.test.mjs`: every rule on the page and in every action result carries its exact
+  quote and its own document's link, every gap carries its note, and no short answer holds a
+  number its document does not;
+- `tests/bridge.test.mjs`: other sites get the same two reads, and only public data.
+
+To check the data against the documents themselves:
 
     python3 tools/verify.py                      # downloads every source again from its URL
     python3 tools/verify.py --sources DIR        # or reads local copies, laid out as <carrier>/<file>
 
-tools/build_rules.py rebuilds data/rules.json from local copies (`--sources DIR`). Both need
-pdftotext (poppler-utils); tools/ca holds the intermediate certificate the regulator's register
-(ceneusluga.rs) does not send.
+`tools/build_rules.py` rebuilds `data/rules.json` from local copies (`--sources DIR`). Both
+need pdftotext (poppler-utils); `tools/ca` holds the intermediate certificate the regulator's
+register (ceneusluga.rs) does not send.
+
+## Run it locally
+
+From the root of the agentic-web checkout:
+
+    node skills/agentify-website/scripts/serve_site.mjs /path/to/pouzece-rules --port 8080
+
+Then open http://localhost:8080/ and enter your own key under AI model settings. On
+localhost the runtime also keeps the key in a cookie any local site can read, so use a key
+with a low spending limit, and afterwards delete the saved setup and close the tab.
+
+## Sources
+
+The general terms each carrier filed with the regulator, from RATEL's public register
+(https://www.ratel.rs/en/general-terms-and-price-lists-for-postal-services), retrieved
+27 December 2026. The documents are scanned PDFs; quotes are copied exactly from their OCR
+text layer and keep its errors. A contract with a carrier can set other terms.
+
+| Carrier | Document |
+| --- | --- |
+| Post Express | [Opšti uslovi izvan opsega univerzalne poštanske usluge (Pošta Srbije)](https://ceneusluga.rs/operator/pricelist/JPO_izvan%20opsega_UPU_1.pdf) |
+| D Express | [Opšti uslovi DAILY EXPRESS](https://ceneusluga.rs/operator/pricelist/Dexpress_OU.pdf) |
+| City Express | [Opšti uslovi City Express-a](https://ceneusluga.rs/operator/pricelist/CITY_EXPRESS_DOO_OU.pdf) |
+| AKS Express Kurir | [Opšte uslove AKS Express Kurir](https://ceneusluga.rs/operator/pricelist/AKS_OU.pdf) |
+| BEX Express | [Opšti uslovi Bexexpress](https://ceneusluga.rs/operator/pricelist/BEXEXPRESS_DOO_%C5%A0ABAC_OU1.pdf) |
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `index.html`, `styles.css`, `favicon.svg` | The page |
+| `js/catalog.js` | The rules as plain JSON for the page, the actions and the bridge (no DOM) |
+| `js/rules-page.js` | The page object: rendering and the operations the actions wrap |
+| `js/app.js` | The page's own controls: cells, close buttons, topic picker, rule links |
+| `js/action-specs.js` | Shared descriptions and input schemas of the actions |
+| `js/data-checks.js`, `js/format.js` | Data checks and text formatting (no DOM) |
+| `site-actions.js` | The page's actions for the assistant |
+| `site.js` | Mounts the assistant in the page |
+| `carrier_rules.hocon` | The agent network's source; `carrier_rules.network.json` is built from it |
+| `agent-manifest.json`, `links.json` | The public manifest and links |
+| `agent-mcp.json`, `.well-known/` | Discovery files the build writes |
+| `bridge/bridge-actions.js` | The reads other agent sites get; the build writes the rest of `bridge/` |
+| `data/rules.json`, `data/headlines.json` | The data; `data/rules.js` is built from them |
+| `scripts/` | The build |
+| `tests/` | Node tests, with the template's DOM stand-ins and scripted model |
+| `tools/` | Data extraction and verification against the documents |
+| `runtime/` | The agentify-website browser runtime, unmodified |
+
+## Hosting
+
+The site is static and served by GitHub Pages from the repository root. `.nojekyll` keeps
+`.well-known/` in the published site. GitHub Pages sends `Access-Control-Allow-Origin: *`
+on every file, which the agent files need so that other sites can read them. It cannot send
+the `Content-Security-Policy` the agentify-website skill suggests for
+`runtime/sandbox-worker.js`; on a host that can, add it as
+`bundle_and_hosting.md` in the skill says.
+
+## Limits
+
+- Static hosting only, with the agentify-website copy of the runtime.
+- `show_rule_on_page` is a write and runs without asking, as the runtime runs every write.
+  It only opens a rule on the page.
+- A partner that calls this network runs it on its visitor's key, after the visitor agrees
+  on a consent card that shows only the first 140 characters of the request.
+- The LLM provider must allow CORS. The network file, instructions included, is public.
+
+## License
+
+MIT (see `LICENSE`), except `runtime/`, which is the agentic-web runtime under the Apache
+License 2.0 (see `NOTICE` and `runtime/LICENSE.txt`).
