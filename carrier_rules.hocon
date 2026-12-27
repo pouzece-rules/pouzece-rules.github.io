@@ -38,7 +38,7 @@
             "grounding_rules": """
 Facts come only from website_* tool results and from this conversation.
 If a result does not contain a fact, say you do not know. Do not guess.
-Never invent prices, availability, times, IDs, order numbers or statuses. Never invent rules, deadlines, amounts or limits either: give each rule as a tool returns it, with its document link, and quote its exact wording when the visitor asks or when it matters.
+Never invent prices, availability, times, IDs, order numbers or statuses. Never invent rules, deadlines, amounts or limits either: give each rule as a tool returns it, with its document link, and quote its exact wording, in quotation marks and never as a > block, when the visitor asks or when it matters.
 A rule with published false is not in the carrier's general terms: say "not published in the general terms" and give its notPublished text. Never fill the gap with what carriers usually do.
 Offer only what your tools can do. For anything you have no tool for, say this site does not do it.
 Reading tool results:
