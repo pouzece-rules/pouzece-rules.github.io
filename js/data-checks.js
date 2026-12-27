@@ -1,32 +1,13 @@
-// Pure checks that tie the data together. scripts/build-data.mjs runs them before it writes
+// Pure checks on data/rules.json. scripts/build-data.mjs runs them before it writes
 // data/rules.js, and the tests run them again, so the page never shows a rule without its
-// quote, a gap without its topic, or a short answer with a number the document does not have.
+// quote, a gap without its topic, or an answer with a number the document does not have.
+// tools/verify.py makes the same number check against the documents themselves.
 
 /**
- * Which topic each "not published" note in a carrier's gaps_en is about. rules.json keeps
- * these notes as a plain list, so each one is matched by its own words.
- */
-export const GAP_PATTERNS = Object.freeze({
-  cod_payout_deadline: /deadline for paying the collected COD amount/i,
-  delivery_attempts: /number of delivery attempts/i,
-});
-
-/**
- * Find the topic a gap note is about.
- *
- * :param text: One entry of a carrier's gaps_en.
- * :return: The topic id, or null when no pattern or more than one matches.
- */
-export function gapTopic(text) {
-  const found = Object.keys(GAP_PATTERNS).filter((topic) => GAP_PATTERNS[topic].test(text));
-  return found.length === 1 ? found[0] : null;
-}
-
-/**
- * Every number written in a text, as numbers. English thousands commas are dropped, so
+ * Every number written in English text, as numbers. Thousands commas are dropped, so
  * "100,000" is 100000 and "31.5" stays 31.5.
  *
- * :param text: A short English answer.
+ * :param text: An English answer.
  * :return: The numbers, in order.
  */
 export function englishNumbers(text) {
@@ -35,8 +16,8 @@ export function englishNumbers(text) {
 
 /**
  * Every number a quote can be read as. OCR text writes a zero as the letter O next to a
- * digit, such as "8Ocm", and Serbian writes "31,5" and "100.000", so each match gives
- * every reading: comma as decimal point, and dots or commas as thousands separators.
+ * digit, such as "8Ocm", and Serbian writes "31,5", "1,65" and "100.000", so each match
+ * gives every reading: comma as decimal point, and dots or commas as thousands separators.
  *
  * :param text: A quote from the document.
  * :return: A set of numbers.
@@ -57,52 +38,68 @@ export function quoteNumbers(text) {
 }
 
 /**
- * The numbers in a short answer that neither the rule's value, its article nor any of its
- * quotes holds.
+ * The numbers in a text that neither the value nor any of the quotes holds.
  *
- * :param headline: The short English answer.
- * :param rule: The rule from rules.json, with quote, extra_quotes and value.
+ * :param text: An English answer.
+ * :param quotes: The quotes that back it.
+ * :param value: The rule's value, or null.
  * :return: The unbacked numbers; empty when every number has a source.
  */
-export function unbackedNumbers(headline, rule) {
+export function unbackedNumbers(text, quotes, value = null) {
   const backed = new Set();
-  // The article number counts too, as in "listed in section 11".
-  for (const text of [rule.quote, rule.article || "", ...(rule.extra_quotes || []).map((extra) => extra.quote)]) {
-    for (const value of quoteNumbers(text)) {
-      backed.add(value);
+  for (const quote of quotes) {
+    for (const number of quoteNumbers(quote)) {
+      backed.add(number);
     }
   }
-  if (typeof rule.value === "number") {
-    backed.add(rule.value);
+  if (typeof value === "number") {
+    backed.add(value);
   }
-  return englishNumbers(headline).filter((value) => !backed.has(value));
+  return englishNumbers(text).filter((number) => !backed.has(number));
 }
 
 /**
- * Check rules.json and headlines.json together.
+ * Every quote of a published rule, the main one first.
+ *
+ * :param rule: A rule from rules.json.
+ * :return: The quotes.
+ */
+export function ruleQuotes(rule) {
+  return [rule.quote, ...(rule.extra_quotes || []).map((extra) => extra.quote)];
+}
+
+/**
+ * Check rules.json: every published rule has its quote, short and full answer and a
+ * source with a link, and no number in either answer that its quotes do not hold; every
+ * topic the terms do not cover has exactly one gap, and every gap names such a topic.
  *
  * :param data: The parsed rules.json.
- * :param headlines: The parsed headlines.json, {carrierId: {topicId: text}}.
  * :return: A list of problems; empty when the data is consistent.
  */
-export function checkData(data, headlines) {
+export function checkData(data) {
   const problems = [];
   const topics = Object.keys(data.topics);
   for (const carrier of data.carriers) {
-    const own = headlines[carrier.id] || {};
-    const gapsByTopic = {};
-    for (const gap of carrier.gaps_en || []) {
-      const topic = gapTopic(gap);
-      if (!topic) {
-        problems.push(`${carrier.id}: gap note matches no single topic: ${gap}`);
-      } else if (gapsByTopic[topic]) {
-        problems.push(`${carrier.id}: two gap notes for ${topic}`);
-      } else {
-        gapsByTopic[topic] = gap;
-      }
-    }
     if (!data.sources[carrier.source_main]) {
       problems.push(`${carrier.id}: source_main ${carrier.source_main} is not in sources`);
+    }
+    const gapTopics = new Map();
+    for (const gap of carrier.gaps || []) {
+      if (!topics.includes(gap.topic)) {
+        problems.push(`${carrier.id}: gap names no topic: ${gap.topic}`);
+      } else if (carrier.rules[gap.topic] !== null) {
+        problems.push(`${carrier.id}: gap for ${gap.topic}, which has a published rule`);
+      } else if (gapTopics.has(gap.topic)) {
+        problems.push(`${carrier.id}: two gaps for ${gap.topic}`);
+      }
+      if (!gap.text_en) {
+        problems.push(`${carrier.id}: gap for ${gap.topic} has no text`);
+      }
+      const unbacked = unbackedNumbers(gap.text_en, gap.quote ? [gap.quote] : []);
+      if (unbacked.length) {
+        problems.push(`${carrier.id}: gap for ${gap.topic} has numbers no quote holds: ${unbacked.join(", ")}`);
+      }
+      gapTopics.set(gap.topic, gap);
     }
     for (const topic of topics) {
       const rule = carrier.rules[topic];
@@ -111,40 +108,24 @@ export function checkData(data, headlines) {
         continue;
       }
       if (rule === null) {
-        if (!gapsByTopic[topic]) {
-          problems.push(`${carrier.id}: ${topic} is not published but has no gap note`);
-        }
-        if (own[topic] !== undefined) {
-          problems.push(`${carrier.id}: headline given for ${topic}, which is not published`);
+        if (!gapTopics.has(topic)) {
+          problems.push(`${carrier.id}: ${topic} is not published but has no gap`);
         }
         continue;
       }
-      if (!rule.quote || !rule.answer_en) {
-        problems.push(`${carrier.id}: ${topic} has no quote or answer`);
+      if (!rule.quote || !rule.answer_en || !rule.short_en) {
+        problems.push(`${carrier.id}: ${topic} has no quote, answer_en or short_en`);
+        continue;
       }
       if (!data.sources[rule.source] || !data.sources[rule.source].url) {
         problems.push(`${carrier.id}: ${topic} source ${rule.source} has no url`);
       }
-      const headline = own[topic];
-      if (typeof headline !== "string" || !headline.trim()) {
-        problems.push(`${carrier.id}: ${topic} has no headline`);
-        continue;
+      for (const field of ["answer_en", "short_en"]) {
+        const unbacked = unbackedNumbers(rule[field], ruleQuotes(rule), rule.value);
+        if (unbacked.length) {
+          problems.push(`${carrier.id}: ${topic} ${field} has numbers no quote holds: ${unbacked.join(", ")}`);
+        }
       }
-      const unbacked = unbackedNumbers(headline, rule);
-      if (unbacked.length) {
-        problems.push(`${carrier.id}: ${topic} headline has numbers no quote holds: ${unbacked.join(", ")}`);
-      }
-    }
-    for (const topic of Object.keys(own)) {
-      if (!topics.includes(topic)) {
-        problems.push(`${carrier.id}: headline for unknown topic ${topic}`);
-      }
-    }
-  }
-  for (const id of Object.keys(headlines)) {
-    // Keys that start with "_" are notes about the file.
-    if (!id.startsWith("_") && !data.carriers.some((carrier) => carrier.id === id)) {
-      problems.push(`headlines.json names unknown carrier ${id}`);
     }
   }
   return problems;

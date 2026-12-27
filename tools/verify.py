@@ -3,8 +3,11 @@
 By default it downloads every source again from its URL (full TLS check; the regulator's register
 does not send its intermediate certificate, so the one it chains to is bundled in tools/ca).
 With --sources DIR it reads local copies instead, laid out as <carrier>/<file name from the URL>.
-For every quote (main, extra_quotes, doc_date_quote): whitespace-collapsed exact match in its own source;
-also lists every other source that contains it. Checks value presence, quote length, sha256, gaps.
+For every quote (main, extra_quotes, gap quotes, doc_date_quote): whitespace-collapsed exact match in its own
+source; also lists every other source that contains it. Checks value presence, quote length, sha256, and that
+every number in a rule's answer_en and short_en (and in a gap's text) appears in that rule's (or gap's) own quotes
+or value, read as OCR writes it (8Ocm, 31,5, 1,65, 100.000). Each gap names a topic whose rule is null, and each
+null rule has exactly one gap.
 Needs pdftotext (poppler-utils). Exit code 1 on any failure."""
 import argparse, glob, hashlib, html, http.cookiejar, json, os, re, ssl, subprocess, sys, tempfile, urllib.parse, urllib.request
 
@@ -102,13 +105,55 @@ for k, s in d["sources"].items():
     if s.get("doc_date_quote"):
         check(s["doc_date_quote"], k, f"source {k} doc_date_quote")
 
+def english_numbers(text):
+    """Numbers written in English text: "100,000" is 100000, "31.5" stays 31.5."""
+    return [float(m.replace(",", "")) for m in re.findall(r"\d+(?:[.,]\d+)*", text)]
+
+def quote_numbers(text):
+    """Every number a quote can be read as. OCR writes a zero as the letter O next to a digit
+    ("8Ocm"), and Serbian writes "31,5", "1,65" and "100.000", so each match gives each reading."""
+    cleaned = re.sub(r"(?<=\d)[OoО]|[OoО](?=\d)", "0", text)
+    found = set()
+    for m in re.findall(r"\d+(?:[.,]\d+)*", cleaned):
+        for reading in (m.replace(",", "."), re.sub(r"[.,]", "", m), m.replace(".", "").replace(",", ".")):
+            try:
+                found.add(float(reading))
+            except ValueError:
+                pass
+    return found
+
+def check_numbers(label, texts, quotes, value=None):
+    backed = set()
+    for q in quotes:
+        backed |= quote_numbers(q)
+    if value is not None:
+        backed.add(float(value))
+    for name, t in texts:
+        missing = [n for n in english_numbers(t or "") if n not in backed]
+        if missing:
+            fails.append(f"{label}: {name} has numbers no quote holds: {', '.join(f'{n:g}' for n in missing)}")
+
 topics = set(d["topics"])
 for c in d["carriers"]:
     if set(c["rules"]) != topics:
         fails.append(f"{c['id']}: topic set differs")
-    nulls = [t for t, r in c["rules"].items() if r is None]
-    if len(c["gaps_en"]) < len(nulls):
-        fails.append(f"{c['id']}: {len(nulls)} null topics but {len(c['gaps_en'])} gaps")
+    nulls = sorted(t for t, r in c["rules"].items() if r is None)
+    gap_topics = [g.get("topic") for g in c.get("gaps", [])]
+    for g in c.get("gaps", []):
+        lab = f"{c['id']}.gap.{g.get('topic')}"
+        if g.get("topic") not in topics:
+            fails.append(f"{lab}: names no topic")
+        elif c["rules"][g["topic"]] is not None:
+            fails.append(f"{lab}: its topic has a published rule")
+        if not g.get("text_en"):
+            fails.append(f"{lab}: no text_en")
+        if "quote" in g:
+            if g.get("source") != c["source_main"]:
+                fails.append(f"{lab}: quote source is not the carrier's terms")
+            check(g["quote"], g["source"], lab)
+        check_numbers(lab, [("text_en", g.get("text_en"))], [g.get("quote", "")])
+    if sorted(gap_topics) != nulls:
+        fails.append(f"{c['id']}: null topics {nulls} but gaps for {sorted(map(str, gap_topics))}")
     for t, r in c["rules"].items():
         if r is None:
             continue
@@ -116,8 +161,12 @@ for c in d["carriers"]:
         check(r["quote"], r["source"], lab, r.get("value"))
         if r.get("value") is not None and not r.get("unit"):
             fails.append(f"{lab}: value without unit")
+        if not r.get("short_en") or not r.get("answer_en"):
+            fails.append(f"{lab}: no short_en or answer_en")
         for i, e in enumerate(r.get("extra_quotes", [])):
             check(e["quote"], r["source"], f"{lab}.extra{i+1}")
+        check_numbers(lab, [("answer_en", r.get("answer_en")), ("short_en", r.get("short_en"))],
+                      [r["quote"]] + [e["quote"] for e in r.get("extra_quotes", [])], r.get("value"))
 
 print(f"quotes checked: {checked}")
 print(f"sources: {len(d['sources'])}, carriers: {len(d['carriers'])}, "

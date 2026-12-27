@@ -95,7 +95,6 @@ p { margin: 0; }
 .rule-short--gap { color: var(--ink-2); }
 .rule-short--gap::before { width: 16px; height: 16px; vertical-align: -2px; color: var(--muted); }
 .rule-answer { margin-top: 8px; color: var(--ink-2); font-size: 14px; line-height: 1.6; }
-.rule-note { margin-top: 10px; color: var(--muted); font-size: 13px; }
 .rule-checked { margin-top: 12px; font-size: 13px; color: var(--muted); }
 .rule-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
 .quote { margin: 0 0 10px; }

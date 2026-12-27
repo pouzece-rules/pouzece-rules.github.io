@@ -24,11 +24,12 @@ Live site: https://pouzece-rules.github.io/
   knowledge. The visitor's messages, and the rules the assistant reads, go to the LLM
   provider the visitor picks in the settings. Nothing goes to the carriers.
 - **Data**: `data/rules.json` is the source of truth: five carriers (Post Express, D Express,
-  City Express, AKS Express Kurir, BEX Express), ten topics, 42 published rules and 8 gaps,
-  each rule with a verbatim quote, its article and its source document.
-  `data/headlines.json` holds the short English answer shown in each cell, written only from
-  that rule's quotes; the build refuses any number in it that the rule's quotes or value do
-  not hold.
+  City Express, AKS Express Kurir, BEX Express), ten topics, 42 published rules and 8 gaps.
+  Each rule has an English answer (`answer_en`), a short answer for its cell (`short_en`),
+  and verbatim quotes with their article and source document; every fact in the answers
+  comes from those quotes, and `tools/verify.py` fails on any number in them that the quotes
+  do not hold. Each gap names its topic and, where the note says what the terms say
+  instead, quotes it.
 
 ### The agent network
 
@@ -65,8 +66,7 @@ You need Node.js 22 or newer and a checkout of
     AGENTIC_WEB_DIR=/path/to/agentic-web node scripts/build.mjs          # writes everything
     AGENTIC_WEB_DIR=/path/to/agentic-web node scripts/build.mjs --check  # the same, and fails on any problem
 
-`scripts/build-data.mjs` checks `data/rules.json` against `data/headlines.json` and writes
-`data/rules.js`. Then the agentify-website build turns `carrier_rules.hocon` into
+`scripts/build-data.mjs` checks `data/rules.json` and writes `data/rules.js`. Then the agentify-website build turns `carrier_rules.hocon` into
 `carrier_rules.network.json` and writes `agent-mcp.json`, `.well-known/nsdeploy*.json`,
 `bridge/action-bridge.html` and `bridge/agent-manifest.json`. Do not edit those files, or
 `data/rules.js`, by hand.
@@ -80,16 +80,19 @@ The tests use the real runtime and the real page code with a scripted model, and
 - `tests/agentified.test.mjs`: the network, the manifest, each action, the page's own clicks,
   the dialogs and the consent card (from the agentify-website template);
 - `tests/rules.test.mjs`: every rule on the page and in every action result carries its exact
-  quote and its own document's link, every gap carries its note, and no short answer holds a
-  number its document does not;
+  quote and its own document's link, every gap carries its note and quote, and no answer
+  holds a number its quotes do not;
 - `tests/bridge.test.mjs`: other sites get the same two reads, and only public data.
 
-To check the data against the documents themselves:
+To check the data against the documents themselves (every quote found verbatim in its
+document, every number in every answer present in that rule's quotes, every gap on a topic
+the terms leave out):
 
     python3 tools/verify.py                      # downloads every source again from its URL
     python3 tools/verify.py --sources DIR        # or reads local copies, laid out as <carrier>/<file>
 
-`tools/build_rules.py` rebuilds `data/rules.json` from local copies (`--sources DIR`). Both
+`tools/build_rules.py` rebuilds `data/rules.json` from local copies (`--sources DIR`), cutting
+each quote out of the text layer between two anchors, so no quote is retyped. Both
 need pdftotext (poppler-utils); `tools/ca` holds the intermediate certificate the regulator's
 register (ceneusluga.rs) does not send.
 
@@ -134,7 +137,7 @@ text layer and keep its errors. A contract with a carrier can set other terms.
 | `agent-manifest.json`, `links.json` | The public manifest and links |
 | `agent-mcp.json`, `.well-known/` | Discovery files the build writes |
 | `bridge/bridge-actions.js` | The reads other agent sites get; the build writes the rest of `bridge/` |
-| `data/rules.json`, `data/headlines.json` | The data; `data/rules.js` is built from them |
+| `data/rules.json` | The data; `data/rules.js` is built from it |
 | `scripts/` | The build |
 | `tests/` | Node tests, with the template's DOM stand-ins and scripted model |
 | `tools/` | Data extraction and verification against the documents |

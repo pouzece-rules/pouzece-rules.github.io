@@ -94,7 +94,8 @@ export function describeSource(id) {
 /**
  * One carrier's rule on one topic, as plain JSON. A published rule carries its short
  * answer, the summary, every quote and its document. A topic the terms do not cover
- * carries the note that says what is missing, and the document that leaves it out.
+ * carries the note that says what is missing, the document that leaves it out and, when
+ * the note says what the terms say instead, the quote that shows it.
  *
  * :param carrierId: A carrier id.
  * :param topicId: A topic id.
@@ -113,16 +114,22 @@ export function ruleCell(carrierId, topicId) {
     link: ruleLink(carrierId, topicId),
   };
   if (rule === null) {
-    return {
+    const gap = carrier.gaps[topicId];
+    const out = {
       ...cell,
       short: NOT_PUBLISHED,
-      notPublished: carrier.gaps[topicId],
+      notPublished: gap.text_en,
       source: describeSource(carrier.sourceMain),
     };
+    if (gap.quote) {
+      // What the terms do say instead, such as how the cash is paid out but not when.
+      out.quote = gap.quote;
+    }
+    return out;
   }
   const out = {
     ...cell,
-    short: rule.headline,
+    short: rule.short_en,
     answer: rule.answer_en,
     value: valueText(rule.value, rule.unit),
     quote: rule.quote,
@@ -130,9 +137,6 @@ export function ruleCell(carrierId, topicId) {
     extraQuotes: (rule.extra_quotes || []).map((extra) => ({ quote: extra.quote, article: extra.article })),
     source: describeSource(rule.source),
   };
-  if (carrier.gaps[topicId]) {
-    out.notPublished = carrier.gaps[topicId];
-  }
   return out;
 }
 

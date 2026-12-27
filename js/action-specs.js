@@ -42,7 +42,7 @@ export const SHOW_INPUT = Object.freeze({
 });
 
 /** What get_carrier_rules returns, as both the page and the bridge give it. */
-export const RULES_DESCRIPTION = "Read the carriers' published general terms for cash-on-delivery parcels. Give a carrierId, a topic or both: each rule comes with a short answer, a summary, the exact Serbian wording, its article, and the document's link and date. A topic the terms do not cover has published false and notPublished saying what is missing. With neither, it returns every carrier and topic with short answers only. Changes nothing. Call it before answering about any carrier's rule.";
+export const RULES_DESCRIPTION = "Read the carriers' published general terms for cash-on-delivery parcels. Give a carrierId, a topic or both: each rule comes with a short answer, a summary, the exact Serbian wording, its article, and the document's link and date. A topic the terms do not cover has published false, notPublished saying what is missing and, where the terms say something related, its quote. With neither, it returns every carrier and topic with short answers only. Changes nothing. Call it before answering about any carrier's rule.";
 
 /** What compare_topic returns, as both the page and the bridge give it. */
 export const COMPARE_DESCRIPTION = "Compare one topic across every carrier: each carrier's rule with its wording and document, the carriers grouped by the same short answer, and the carriers that do not publish it. Changes nothing. Use it when the visitor asks how carriers differ or agree on one topic.";

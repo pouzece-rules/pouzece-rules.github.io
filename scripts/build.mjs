@@ -1,5 +1,5 @@
-// Builds everything the site publishes: data/rules.js from data/rules.json and
-// data/headlines.json, the rendered rules in index.html, then the network file, discovery
+// Builds everything the site publishes: data/rules.js from data/rules.json, the rendered
+// rules in index.html, then the network file, discovery
 // files and bridge with the agentify-website build script.
 // Usage: AGENTIC_WEB_DIR=/path/to/agentic-web node scripts/build.mjs [--check]
 // AGENTIC_WEB_DIR is a checkout of https://github.com/cognizant-ai-labs/agentic-web.

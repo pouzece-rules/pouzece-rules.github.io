@@ -101,16 +101,33 @@ def cut(src, start, end):
         sys.exit(f"[{src}] quote length {len(q)} out of 10..300: {q!r}")
     return q
 
-def R(src, art, answer, start, end, value=None, unit=None, extra=()):
-    r = dict(answer_en=answer, value=value, unit=unit, quote=cut(src, start, end), source=src, article=art)
+def R(src, art, answer, short, start, end, value=None, unit=None, extra=()):
+    """One published rule: its English answer, its short answer for the page, and its quotes,
+    each cut verbatim from the source's text layer between a start and an end anchor."""
+    r = dict(answer_en=answer, short_en=short, value=value, unit=unit, quote=cut(src, start, end), source=src, article=art)
     if extra:
         r["extra_quotes"] = [dict(quote=cut(src, s, e), article=a) for a, s, e in extra]
     return r
 
-PROHIB_EN = ("The terms list: dangerous or harmful substances; narcotics and psychotropic substances (unless both parties are authorised); "
-             "child sexual abuse material and similar pornographic material; items that can damage other parcels or equipment; "
-             "money, coins, banknotes, securities, precious metals and valuable jewellery (except in declared-value shipments); "
-             "live animals{animals}; items whose import is banned in the destination country; anything else banned by other regulations.")
+def G(src, topic, text_en, start=None, end=None):
+    """One topic the terms do not cover: what is missing and, when the note says what the
+    terms do say instead, the quote that shows it."""
+    g = dict(topic=topic, text_en=text_en)
+    if start:
+        g["quote"] = cut(src, start, end)
+        g["source"] = src
+    return g
+
+def items(art, anchors):
+    """Extra quotes for the items of a list, one quote per item or per run of short items."""
+    return [(art, s, e) for s, e in anchors]
+
+PROHIB_EN = ("The terms ban parcels containing: dangerous or harmful substances, and items that can endanger people or damage other parcels; "
+             "narcotics and psychotropic substances, unless sender and recipient are authorised; "
+             "pornographic material showing the sexual exploitation of children, or sexual acts with animals or necrophilia; "
+             "products or substances that can damage other parcels or postal equipment; "
+             "money, coins, banknotes, securities, precious metals and valuable jewellery, except in declared-value items; "
+             "live animals{animals}; items whose import is banned in the destination country; other items banned by other regulations.")
 
 carriers = []
 
@@ -119,38 +136,59 @@ P = "posta_ou_izvan_upu"
 carriers.append(dict(id="post_express", name="Post Express (Pošta Srbije d.o.o.)", source_main=P, rules={
     "cod_payout_deadline": None,
     "delivery_attempts": R(P, "Član 8",
-        "The terms set no number of delivery attempts. The recipient may ask the destination post office, in writing or orally, for a repeat delivery; this is charged per the price list when the parcel is handed over.",
-        "Поновну доставу поштанске пошиљке", "тако и усмено од одредишне поште."),
+        "The terms set no number of delivery attempts. The recipient may ask the destination post office, in writing or orally, for a repeat delivery; the postage set in the price list for it is paid when the parcel is handed over.",
+        "Repeat delivery on the recipient's request",
+        "Поновну доставу поштанске пошиљке", "плаћа се приликом уручења пошиљке."),
     "storage_period": R(P, "Član 35",
-        "Post Express items are held at the post office for 5 working days (counted from the day after the arrival notice). In a parcel locker an item waits 2 working days, then goes to the post office for the rest of the holding period.",
+        "Post Express items are held at the post office for 5 working days, counted from the day after the arrival notice is left. In a parcel locker an item waits 2 working days, then goes to the delivering post office, where it is held until the end of the post office period.",
+        "5 working days, 2 in a parcel locker",
         "5 (пет) радних дана", "користе поштански преградак;", value=5, unit="working_days",
-        extra=[("Član 35", "Поштанске пошиљке из овин општих услова чувају се у пакетоматима", "радна дана од дана приспећа у пакетомат")]),
+        extra=[("Član 35", "Рокови за чување поштанских пошиљака теку од наредног дана", "извештаја о приспећу пошиљака"),
+               ("Član 35", "Поштанске пошиљке из овин општих услова чувају се у пакетоматима", "радна дана од дана приспећа у пакетомат"),
+               ("Član 35", "након чега се отпремају у испоручну пошту", "до истека рока предвиђеног.")]),
     "refused_return": R(P, "Član 22",
         "If the recipient refuses, the item is returned to the sender at the latest on the next working day (unless the sender instructed otherwise). On return postage, the terms say all registered items are subject to return postage when Pošta is not at fault, except Post Express items whose postage the sender paid.",
+        "Back to the sender by the next working day",
         "Пеуручена пошиљка се, ако пошиљалац", "1) прималац одбио пријем;",
         extra=[("Član 37", "Све регистроване поштанске пошиљке, осим Пост експрес", "није одговорна Пошта Србије.")]),
     "recipient_inspection": R(P, "Član 21",
         "No. All items are handed over closed; the recipient cannot have them opened to check the contents.",
+        "No, handed over closed",
         "Све пошиљке се уручују затворене", "на захтев примаоца."),
     "liability_no_declared_value": R(P, "Član 43",
         "Loss or total damage of a registered item without declared value: ten times the postage charged.",
+        "Ten times the postage charged",
         "губитак или потпуно оштећење регистроване", "износ наплаћене поштарине;"),
     "liability_declared_value": R(P, "Član 43",
         "Loss or total damage of a declared-value item: the declared amount plus the postage charged for that item.",
+        "Declared value plus postage",
         "губитак или потпуно оштећење вредносне", "поштарине за ту пошиљку;"),
     "complaint_deadline": R(P, "Član 38",
-        "Domestic complaints (non-delivery, delay, wrong postage, etc.): within 60 days counted from the day after posting. Damage or missing contents: the recipient complains on delivery, at the latest the next working day.",
+        "Domestic complaints: within 60 days counted from the day after posting. Damage or missing contents: the recipient complains on delivery, at the latest the next working day.",
+        "60 days from the day after posting",
         "изјавити рекламацију Пошти Србије у року од 60", "од дана предаје поштанске пошиљке.", value=60, unit="days",
         extra=[("Član 40", "Прималац или овлашћено лице може да изјави рекламацију због оштећења", "најкасније наредног радног дана.")]),
     "prohibited_contents": R(P, "Član 15", PROHIB_EN.format(animals=" (bees, leeches and silkworms are allowed in domestic express items)"),
-        "Забрањено је слање поштанских пошиљака које садрже:", "оштетити друге поштанске пошиљке,"),
+        "Dangerous and harmful substances, and more",
+        "Забрањено је слање поштанских пошиљака које садрже:", "оштетити друге поштанске пошиљке,",
+        extra=items("Član 15", [
+            ("2) наркотике и психотропне супстанце", "за њихову употребу;"),
+            ("3) материјале порнографског", "и некрофилију;"),
+            ("4) производе или супстанце које могу оштетити", "односно паковања;"),
+            ("5) новад, кованице", "осим у вредносним пошиљкама;"),
+            ("б) живе животиње, осим пчела", "у унутрашњем cao6paћajy;"),
+            ("7) предмете чиј и ј е увоз", "забрањено другим прописима."),
+        ])),
     "max_dimensions_weight": R(P, "Član 26",
-        "Post Express: max 20 kg for 'Danas za sutra', 'Danas za sutra - isporuka u pošti' and 'Danas za danas' (heavier up to 50 kg only where technically possible); max 15 kg for parcel-locker delivery and 'Danas za odmah'. Standard max size 60x50x50 cm; larger items are non-standard (length + girth up to 300 cm, longest side up to 150 cm).",
-        "Максимална маса Пост експрес пошиљке износи 20 kg", "20 kg за услуге", value=20, unit="kg",
-        extra=[("Član 26", "Максималне димензије Пост експрес пошиљке износе", "нестандардних димензија.")]),
-}, gaps_en=[
-    "No deadline for paying the collected COD amount to the sender (the terms only say it is remitted by payment order or postal money order).",
-    "No fixed number of delivery attempts (only repeat delivery on the recipient's request, for a fee).",
+        "Post Express: max 20 kg for 'Danas za sutra', 'Danas za sutra - isporuka u pošti' and 'Danas za danas'; max 15 kg for 'Danas za sutra - isporuka na paketomatu' (parcel locker) and 'Danas za odmah'. Above 20 kg, up to 50 kg, only where there are technical means to accept and handle it. Standard max size 60x50x50 cm; larger items are non-standard: length plus girth at the widest point up to 300 cm, largest side up to 150 cm.",
+        "20 kg, 60 x 50 x 50 cm",
+        "Максимална маса Пост експрес пошиљке износи 20 kg", "максимална маса пошиљке износи 15 kg.", value=20, unit="kg",
+        extra=[("Član 26", "Пост експрес пошиљке чија је маса већа од 20 kg", "не може бити већа од 50 kg."),
+               ("Član 26", "Максималне димензије Пост експрес пошиљке износе", "нестандардних димензија."),
+               ("Član 26", "Збир дужине u обима пошиљке нестандардних димензија", "до. 150 ст.")]),
+}, gaps=[
+    G(P, "cod_payout_deadline", "No deadline for paying the collected COD amount to the sender (the terms only say it is remitted by payment order or postal money order).",
+      "Откупни износ може се пошиљаоцу дозначити", "налогом за уплату и поштанском упутницом"),
 ]))
 
 # ---------------- D Express ----------------
@@ -160,35 +198,62 @@ carriers.append(dict(id="d_express", name="D Express (Daily Express d.o.o.)", so
     "delivery_attempts": None,
     "storage_period": R(D, "13.2",
         "After failed delivery attempts the parcel is held for three working days at D Express branches, parcel shops or other authorised locations; the recipient is notified by SMS, e-mail or a left notice.",
-        "pošiljke se čuvaju", "u trajanju od tri radna dana", value=3, unit="working_days"),
+        "3 working days",
+        "Nakon neuspelih pokušaja uručenja", "u trajanju od tri radna dana", value=3, unit="working_days",
+        extra=[("13.2", "se primalac obaveštava putem sMs poruke", "ostavljenim izveštajem")]),
     "refused_return": R(D, "13.2",
         "A refused parcel is returned to the sender, as a rule on the next working day, after D Express tries to get further instructions from the sender. D Express may charge storage or return postage if it is not responsible for the non-delivery; no storage fee is charged when the recipient refuses.",
+        "Back to the sender the next working day, as a rule",
         "Pošiljke iz prethodnog stava, osim pošiljaka kojima", "dodatnih instrukcija pošiljaoca",
-        extra=[("13.2", "Za registrovane poštanske pošiljke D Express može naplatiti", "nije odgovoran D Express."),
+        extra=[("13.2", "poštanska pošiljka se smatra neuručenom i vraća se pošiljaocu", "primalac odbije prijem pošiljke;"),
+               ("13.2", "Za registrovane poštanske pošiljke D Express može naplatiti", "nije odgovoran D Express."),
                ("13.2", "Ležarina se ne obračunava u slučaju kada primalac odbije prijem", "odbije prijem pošiljke")]),
     "recipient_inspection": R(D, "12.1",
         "No. All parcels are handed over closed, without the possibility of opening them to check the contents before delivery.",
+        "No, handed over closed",
         "Sve poštanske pošiljke uručuju se zatvorene", "pre uručenja."),
     "liability_no_declared_value": R(D, "17.1",
         "Loss or total damage of a registered parcel without declared value: ten times the postage charged.",
+        "Ten times the postage charged",
         "za gubitak i1i potpuno oštećenje registrovane pošiljke bez označene vrednosti", "iznos naplaćene poštarine;"),
     "liability_declared_value": R(D, "17.1",
         "Loss or total damage of a declared-value parcel: the declared value plus the postage charged.",
+        "Declared value plus postage",
         "za gubitak i1i potpuno oštećenje vrednosne pošiljke", "iznos naplaćene poštarine"),
     "complaint_deadline": R(D, "16.2",
         "Domestic complaints: within 60 days counted from the day after posting. Damage or missing contents: on receipt, at the latest the next working day after delivery.",
+        "60 days from the day after posting",
         "U unutrašnjem poštanskom saobraćaju rekiamacija se podnosi u roku od 60 dana", "od dana predaje pošiljke.", value=60, unit="days",
         extra=[("16.2", "U slučaju oštećenja i1i umanjenja sadržine pošiljke, reklamacija se podnosi", "od dana uručenja.")]),
-    "prohibited_contents": R(D, "11", PROHIB_EN.format(animals=""),
-        "Preko D Express-a zabranjeno", "a naročito pošiljaka koje sadrže:"),
+    "prohibited_contents": R(D, "11",
+        "The terms ban anything whose carriage is banned or restricted by Serbian law, international conventions and other binding acts, in particular: "
+        "dangerous or harmful substances and items that can endanger people or damage other parcels, postal equipment or property, unless special regulations allow them; "
+        "narcotics and psychotropic substances, unless sender and recipient are authorised; "
+        "pornographic material showing the sexual exploitation of children, or sexual acts with animals or necrophilia; "
+        "items or substances that can damage other parcels or postal equipment; "
+        "money, coins, banknotes, securities, precious metals and valuable jewellery, except when sent as declared-value items; "
+        "live animals; items whose import, export or trade is banned in the destination country; other items banned or restricted by regulations.",
+        "Anything restricted by Serbian law, and more",
+        "Preko D Express-a zabranjeno", "a naročito pošiljaka koje sadrže:",
+        extra=items("11", [
+            ("- opasne i1i štetne materije", "zakonom propisani uslovi;"),
+            ("- narkotike i psihotropne supstance", "u skladu sa posebnim propisima;"),
+            ("- materijale pornografskog i1i erotskog", "iii nekrofiliju;"),
+            ("- predmete i supstance koje zbog svoje prirode", "i1i poštansku opremu;"),
+            ("- novac, kovanice", "u skladu sa ovim Opštim uslovima;"),
+            ("- žive životinje;", "i1i ograničeno važećim propisima."),
+        ])),
     "max_dimensions_weight": R(D, "6.1, 7.3, 7.5",
-        "Standard parcel: up to 25 kg per package and no side over 80 cm. Non-standard parcels: no single side over 3 m and length plus girth not over 4 m (no maximum weight stated for them). Parcel-locker delivery: max 20 kg per package.",
-        "masa pojedinačnog paketa ne prelazi 25 kg", "ne prelazi 80", value=25, unit="kg",
-        extra=[("7.3", "Nestandardne pošiljke ne mogu imati:", "veći od 4"),
+        "Standard parcel: up to 25 kg per package and no side over 80 cm. Non-standard parcels: no single side over 3 m and length plus girth not over 4 m. Parcel-locker delivery: max 20 kg per package.",
+        "25 kg and 80 cm per package, 20 kg in a parcel locker",
+        "masa pojedinačnog paketa ne prelazi 25 kg", "ne prelazi 80 ст", value=25, unit="kg",
+        extra=[("7.3", "Nestandardne pošiljke ne mogu imati:", "veći od 4 т."),
                ("7.5", "Maksimalna dozvoljena masa pošiljke za uručenje putem paketomata", "20 kg po paketu.")]),
-}, gaps_en=[
-    "No deadline for paying the collected COD amount to the sender (the terms only say it is paid to the sender's current account or forwarded by money transfer).",
-    "No number of delivery attempts stated (the terms mention 'failed delivery attempts' without a count).",
+}, gaps=[
+    G(D, "cod_payout_deadline", "No deadline for paying the collected COD amount to the sender (the terms only say it is paid to the sender's current account or forwarded by money transfer).",
+      "koji D Express isplaćuje pošiljaocu", "novčanom doznakom"),
+    G(D, "delivery_attempts", "No number of delivery attempts stated (the terms mention 'failed delivery attempts' without a count).",
+      "Nakon neuspelih pokušaja uručenja", "Nakon neuspelih pokušaja uručenja i1i preusmeravanja"),
 ]))
 
 # ---------------- City Express ----------------
@@ -197,37 +262,57 @@ carriers.append(dict(id="city_express", name="City Express d.o.o.", source_main=
     "cod_payout_deadline": None,
     "delivery_attempts": R(C, "Raspolaganje pošiljkom",
         "No general number of attempts is given. The terms say the parcel goes back to the sender right after the first delivery attempt (unless agreed otherwise with the sender) when the recipient refuses it, is unknown, the address is incomplete or wrong, the recipient moved or died, or refuses to pay the COD amount or delivery.",
-        "Pošiljka se vraća pošiljaocu odmah nakon prvog pokušaja dostave", "dogovoreno sa pošiljaocem)"),
+        "Listed cases go back after the first attempt",
+        "Pošiljka se vraća pošiljaocu odmah nakon prvog pokušaja dostave", "dogovoreno sa pošiljaocem)",
+        extra=[("Raspolaganje pošiljkom", "1) primalac odbio prijem pošiljke;", "iznos otkupnine ili dostave.")]),
     "storage_period": R(C, "Raspolaganje pošiljkom",
-        "If the recipient is not at home, a notice is left and the parcel is held for the next 2 days (the terms say days, not working days); if not collected in that time it is returned to the sender.",
-        "Ako primalac nije kod kuće", "čuva naredna 2 dana.", value=2, unit="days"),
+        "If the recipient is not at home, a notice is left and the parcel is held for the next 2 days (the terms say days, not working days). If the recipient comes in that time, it is handed over without a storage fee; if not, it is returned to the sender.",
+        "2 days",
+        "Ako primalac nije kod kuće", "čuva naredna 2 dana.", value=2, unit="days",
+        extra=[("Raspolaganje pošiljkom", "U slučaju da se primalac u pomenutom roku pojavi", "biti vraćena pošiljaocu.")]),
     "refused_return": R(C, "Raspolaganje pošiljkom",
         "A refused parcel, or one where the recipient refuses to pay the COD amount or delivery, is returned to the sender right after the first attempt, and City Express keeps the right to charge the sender the set postage.",
+        "Back to the sender, postage may be charged",
         "1) primalac odbio prijem pošiljke;", "iznos otkupnine ili dostave.",
-        extra=[("Raspolaganje pošiljkom", "zadržava pravo potraživanja prema pošiljaocu", "utvrdene poštarine.")]),
+        extra=[("Raspolaganje pošiljkom", "Pošiljka se vraća pošiljaocu odmah nakon prvog pokušaja dostave", "dogovoreno sa pošiljaocem)"),
+               ("Raspolaganje pošiljkom", "zadržava pravo potraživanja prema pošiljaocu", "utvrdene poštarine.")]),
     "recipient_inspection": R(C, "Reklamacije, naknada štete i odgovornost",
-        "The terms do not give a right to inspect before paying. If at delivery the recipient suspects damage or missing contents, the recipient opens the parcel after confirming receipt, with City Express staff present at a committee opening, and a record is made.",
+        "Only after accepting it: if at delivery the recipient suspects damage or missing contents, the recipient opens the parcel after confirming receipt, with City Express staff present at a committee opening, and a record is made.",
+        "Opened after receipt, with staff present",
         "U slučaju da primalac ili ovlašćeno lice prilikom uručenja", "sačiniti zapisnik."),
     "liability_no_declared_value": R(C, "Reklamacije, naknada štete i odgovornost",
         "Loss or total damage of a registered parcel without declared value: ten times the postage charged.",
+        "Ten times the postage charged",
         "za gubitak ili potpuno oštećenje registrovane poštanske pošiljke", "naplaćene poštarine;"),
     "liability_declared_value": R(C, "Reklamacije, naknada štete i odgovornost",
         "Loss or total damage of a declared-value parcel: the declared amount plus the postage charged. All COD express parcels are insured up to the value the sender states (i.e. up to the COD amount), capped at the maximum set in the price list unless agreed otherwise.",
+        "Declared value plus postage",
         "za gubitak ili potpuno oštećenje vrednosne poštanske pošiljke", "poštarine za tu pošiljku;",
-        extra=[("Vrste usluga", "Sve otkupne ekspres pošiljke su osigurane", "definisanog cenovnikom")]),
+        extra=[("Vrste usluga", "Sve otkupne ekspres pošiljke su osigurane", "osim ukoliko nije drugačije ugovoreno.")]),
     "complaint_deadline": R(C, "Reklamacije, naknada štete i odgovornost",
         "Domestic complaints: within 60 days counted from the day after posting. Damage or missing contents: immediately on delivery or at the latest the next working day.",
+        "60 days from the day after posting",
         "može podneti reklamaciju u roku od 60 dana", "od dana predaje poštanske pošiljke.", value=60, unit="days",
         extra=[("Reklamacije, naknada štete i odgovornost", "Korisnik može da izjavi reklamaciju zbog oštećenja", "najkasnije narednog radnog dana.")]),
     "prohibited_contents": R(C, "Zabranjeni predmeti", PROHIB_EN.format(animals=""),
-        "Zabranjeno je slanje pošiljaka koje sadrže:", "oštetiti druge poštanske pošiljke,"),
+        "Dangerous and harmful substances, and more",
+        "Zabranjeno je slanje pošiljaka koje sadrže:", "oštetiti druge poštanske pošiljke,",
+        extra=items("Zabranjeni predmeti", [
+            ("2) narkotike i psihotropne supstance", "za njihovu upotrebu;"),
+            ("3) materijale pornografskog ili erotskog", "i nekrofiliju;"),
+            ("4) proizvode ili supstance", "odnosno pakovanja;"),
+            ("5) novac, kovanice", "osim u vrednosnim pošiljkama;"),
+            ("6) žive životinje;", "zabranjeno drugim propisima."),
+        ])),
     "max_dimensions_weight": R(C, "Masa i dimenzije pošiljaka",
         "Standard express parcel (each package): up to 31.5 kg and 60x60x60 cm. Packages of 31.5 to 50 kg count as overweight; packages above the standard size count as bulky. Pallet shipments: 120x80 cm pallet, 50 to 500 kg, up to 185 cm high.",
+        "31.5 kg, 60 x 60 x 60 cm",
         "standardna masa i dimenzije pošiljaka", "60х60х60 ст.", value=31.5, unit="kg",
-        extra=[("Masa i dimenzije pošiljaka", "Preteška pošiljka", "do 50 kg."),
+        extra=[("Masa i dimenzije pošiljaka", "Preteška pošiljka", "za standardnu pošiljku."),
                ("Vrste usluga", "Pod paletnom pošiljkom podrazumeva se", "visina pošiljke sa paletom).")]),
-}, gaps_en=[
-    "No deadline for paying the collected COD amount (the terms only say City Express must pay it to the account the sender named).",
+}, gaps=[
+    G(C, "cod_payout_deadline", "No deadline for paying the collected COD amount (the terms only say City Express must pay it to the account the sender named).",
+      "dužan da primljeni otkupni iznos", "prilikom predaje pošiljke"),
 ]))
 
 # ---------------- AKS ----------------
@@ -236,36 +321,54 @@ carriers.append(dict(id="aks", name="AKS Express Kurir d.o.o.", source_main=A, r
     "cod_payout_deadline": None,
     "delivery_attempts": None,
     "storage_period": R(A, "Raspolaganje pošiljkama i postupak sa neuručenim pošiljkama",
-        "If the recipient was not found at the address, the parcel can be collected at the place named on the notice within 5 working days (counted from the next working day after the notice).",
-        "pošiljka za koju je ostavijen", "u roku od 5 radnih dana.", value=5, unit="working_days"),
+        "If the recipient was not found at the address, the parcel can be collected at the place named on the notice within 5 working days, counted from the next working day after the notice was delivered.",
+        "5 working days",
+        "pošiljka za koju je ostavijen", "u roku od 5 radnih dana.", value=5, unit="working_days",
+        extra=[("Raspolaganje pošiljkama i postupak sa neuručenim pošiljkama", "Rokovi se računaju počev od narednog radnog dana", "dostavljanja izveštaja")]),
     "refused_return": R(A, "Raspolaganje pošiljkama i postupak sa neuručenim pošiljkama",
-        "A refused parcel (case 1 in the list) is returned to the sender immediately. All registered parcels are subject to storage fee or return postage if AKS is not responsible for the non-delivery.",
+        "Refusal is point 1 on the terms' list of parcels returned to the sender, and points 1, 5 and 7 go back to the sender immediately (the OCR text reads 'tačkamal, 5 i 7'). All registered parcels are subject to storage fee or return postage if AKS is not responsible for the non-delivery.",
+        "Back to the sender immediately",
         "U slučajevima pod tačkama", "pošiljka se odmah vraća pošiljaocu",
-        extra=[("Raspolaganje pošiljkama i postupak sa neuručenim pošiljkama", "Sve registrovane poštanske pošiljke podležu plaćanju ležarine", "nije odgovoran poštanski operator.")]),
+        extra=[("Raspolaganje pošiljkama i postupak sa neuručenim pošiljkama", "poštanska pošiljka se vraća pošiljaocu kada je: 1.", "Primalac odbio prijem;"),
+               ("Raspolaganje pošiljkama i postupak sa neuručenim pošiljkama", "Sve registrovane poštanske pošiljke podležu plaćanju ležarine", "nije odgovoran poštanski operator.")]),
     "recipient_inspection": R(A, "Način i uslovi obavljanja poštanskih usluga",
         "No. All parcels are delivered closed, without the possibility of opening them to check the contents at the recipient's request.",
+        "No, delivered closed",
         "Sve pošiljke se dostavljaju isključivo zatvorene", "na zahtev primaoca."),
     "liability_no_declared_value": R(A, "Odgovornost i naknada štete",
         "Loss or total damage of a registered parcel without declared value: ten times the postage charged.",
+        "Ten times the postage charged",
         "za gubitak i1i potpuno oštećenje registrovane poštanske pošiljke", "naplaćene poštarine;"),
     "liability_declared_value": R(A, "Vrste poštanskih pošiljaka; Odgovornost i naknada štete",
         "Loss or total damage of a declared-value parcel: the declared amount plus the postage charged. The highest value a sender can declare, and for which AKS is liable, is 100,000 dinars.",
+        "Declared value (up to 100,000 RSD) plus postage",
         "Maksimalna vrednost koju pošiljalac može da", "100.000 dinara.", value=100000, unit="rsd",
         extra=[("Odgovornost i naknada štete", "1) za gubitak iii potpuno oštećenje vrednosne poštanske pošiljke", "poštarine za tu pošiljku.")]),
     "complaint_deadline": R(A, "Reklamacije",
         "Domestic complaints: within 60 days counted from the day after posting. Damage or missing contents: at the latest the next working day after delivery.",
-        "reklamaciju poštanskom operatoru u roku od 60 dana", "od dana", value=60, unit="days",
+        "60 days from the day after posting",
+        "reklamaciju poštanskom operatoru u roku od 60 dana", "od dana predaje poštanske pošiljke.", value=60, unit="days",
         extra=[("Reklamacije", "U slučajevima oštećenja i1i umanjenja sadržine poštanske pošiljke korisnik može", "od dana uručenja pošiljke.")]),
     "prohibited_contents": R(A, "Predmeti zabranjeni za prenos", PROHIB_EN.format(animals=""),
-        "Zabranjeno je slanje poštanskih pošiljaka koje sadrže:", "oštetiti druge poštanske pošiljke,"),
+        "Dangerous and harmful substances, and more",
+        "Zabranjeno je slanje poštanskih pošiljaka koje sadrže:", "oštetiti druge poštanske pošiljke,",
+        extra=items("Predmeti zabranjeni za prenos", [
+            ("2) narkotike i psihotropne supstance", "za njihovu upotrebu;"),
+            ("3) materijale pornografskog i1i erotskog", "i nekrofiliju;"),
+            ("4) proizvode i1i supstance", "odnosno pakovanja;"),
+            ("5) novac, kovanice", "osim u vrednosnim pošiljkama;"),
+            ("6) žive životinje;", "zabranjeno drugim propisima."),
+        ])),
     "max_dimensions_weight": R(A, "Vrste poštanskih pošiljki prema fizičkim karakteristikama",
-        "Standard parcel: one package up to 31.5 kg with the largest side up to 80 cm (or several packages each within that). Non-standard parcels: no side over 3 m and length plus girth not over 4 m. Palletised shipments from one sender to one recipient: up to 750 kg and 1.65 m high.",
-        "Standardne pošiljke mogu se sastojati od", "31,5 kg", value=31.5, unit="kg",
+        "Standard parcel: one package up to 31.5 kg with the largest side up to 80 cm, or several packages each within those sizes. Non-standard parcels: no side over three metres and length plus girth not over four metres. Palletised shipments from one sender to one recipient: up to 750 kg and 1.65 m high.",
+        "31.5 kg, largest side 80 cm",
+        "Standardne pošiljke mogu se sastojati od", "ne preiazi navedene dimenzije.", value=31.5, unit="kg",
         extra=[("Vrste poštanskih pošiljki prema fizičkim karakteristikama", "ne sme biti veći od tri metra", "četiri metra za zbir dužine"),
-               ("Vrste poštanskih usluga", "istog pošiljaoca za istog primaoca maksimalne mase do 750kg", "750kg")]),
-}, gaps_en=[
-    "No deadline for paying the collected COD amount (the terms only say it is paid to the sender's current account).",
-    "No number of delivery attempts stated.",
+               ("Vrste poštanskih usluga", "istog pošiljaoca za istog primaoca maksimalne mase do 750kg", "visine do 1,65 т.")]),
+}, gaps=[
+    G(A, "cod_payout_deadline", "No deadline for paying the collected COD amount (the terms only say it is paid to the sender's current account).",
+      "koji iznos poštanski operator", "pošiljaocu na tekući račun."),
+    G(A, "delivery_attempts", "No number of delivery attempts stated."),
 ]))
 
 # ---------------- BEX ----------------
@@ -275,35 +378,53 @@ carriers.append(dict(id="bex", name="BEX Express (Bexexpress d.o.o.)", source_ma
     "delivery_attempts": None,
     "storage_period": R(B, "13.2",
         "After failed delivery attempts the parcel is held for the next three working days at Bexexpress branches or parcel shops named in the message or notice.",
-        "Nakon neuspelih pokušaja dostave", "naredna tri radna dana", value=3, unit="working_days"),
+        "3 working days",
+        "Nakon neuspelih pokušaja dostave", "pokušaju dostave pošiljke.", value=3, unit="working_days"),
     "refused_return": R(B, "13.2, 8.7",
         "A refused parcel is returned on the next working day, as a rule after trying to get instructions from the sender. Bexexpress may charge storage or return postage if it is not responsible for the non-delivery. If the recipient was to pay the postage and refused the parcel, Bexexpress may claim double postage for all services from the sender on return.",
-        "Pošiljke iz prethodnog stava, osim pošiljaka kojima je istekao rok čuvanja", "vraćaju se narednog radnog dana",
-        extra=[("13.2", "Za registrovane poštanske pošiljke Bexexpress može", "nije odgovoran."),
+        "Returned the next working day",
+        "Pošiljke iz prethodnog stava, osim pošiljaka kojima je istekao rok čuvanja", "instrukcija pošiljaoca",
+        extra=[("13.2", "poštanska pošiljka se vraća pošiljaocu kada je: 1)", "primalac odbio prijem;"),
+               ("13.2", "Za registrovane poštanske pošiljke Bexexpress može", "nije odgovoran."),
                ("8.7", "poštarinu рlаćа primalac koji je odbio da primi pošiljku", "prilikom vraćanja pošiljke.")]),
     "recipient_inspection": R(B, "12.1",
         "No. All parcels are handed over closed, without the possibility of opening them to check the contents at the recipient's request before delivery.",
+        "No, handed over closed",
         "pošiljke se uručuju isključivo zatvorene", "zahtev primaoca pre uručenja."),
     "liability_no_declared_value": R(B, "17",
         "Loss or total damage of a registered parcel without declared value: ten times the postage charged.",
+        "Ten times the postage charged",
         "za gubitak i1i potpuno oštećenje registrovane poštanske pošiljke", "naplaćene poštarine;"),
     "liability_declared_value": R(B, "17",
         "Loss or total damage of a declared-value parcel: the declared amount plus the postage charged.",
+        "Declared value plus postage",
         "za gubitak i1i potpuno oštećenje vrednosne poštanske pošiljke", "poštarine za tu pošiljku;"),
     "complaint_deadline": R(B, "16",
         "Domestic complaints: within 60 days counted from the day after posting. Damage or missing contents: on receipt, at the latest the next working day after delivery.",
+        "60 days from the day after posting",
         "reklamaciju u roku od 60 dana u unutrašnjem", "od dana predaje poštanske pošiljke.", value=60, unit="days",
         extra=[("16", "U slučajevima oštećenja i1i umanjenja sadržine poštanske pošiljke korisnik može", "od dana uručenja pošiljke.")]),
     "prohibited_contents": R(B, "11", PROHIB_EN.format(animals=""),
-        "Preko Bexexpress-a zabranjeno je slanje", "sadrže:"),
+        "Dangerous and harmful substances, and more",
+        "Preko Bexexpress-a zabranjeno je slanje", "oštetiti druge poštanske pošiljke,",
+        extra=items("11", [
+            ("2) narkotike i psihotropne supstance", "za njihovu upotrebu;"),
+            ("3) materijale pornografskog i1i erotskog", "i nekrofiliju;"),
+            ("4) proizvode i1i supstance", "odnosno pakovanja;"),
+            ("5) novac, kovanice", "osim u vrednosnim pošiljkama;"),
+            ("6) žive životinje;", "zabranjeno drugim propisima."),
+        ])),
     "max_dimensions_weight": R(B, "6.2, 7",
-        "Standard parcel (single package): as a rule up to 31.5 kg with the largest side not over 80 cm. Non-standard parcels: no side over 3 m and length plus girth not over 4 m. Pallet shipments: 120x80 cm euro pallet, up to 160 cm high and 800 kg.",
-        "standardne pošiljke koje se ne sastoje iz koleta", "ne prelazi 8Ocm", value=31.5, unit="kg",
+        "Standard parcel (single package): as a rule up to 31.5 kg with the largest side not over 80 cm. Non-standard parcels: no side over three metres and length plus girth not over four metres. Pallet shipments: 120x80 cm euro pallet, up to 160 cm high and 800 kg.",
+        "31.5 kg, largest side 80 cm",
+        "Po pravilu, standardne pošiljke koje se ne sastoje iz koleta", "ne prelazi 8Ocm", value=31.5, unit="kg",
         extra=[("7", "Maksimalna dimenzija nestandardne pošiljke ne sme biti veća od", "za zbir"),
                ("7", "složenih na ravnu euro paletu", "mase do 800kg.")]),
-}, gaps_en=[
-    "No deadline for paying the collected COD amount (the terms only say Bexexpress pays it to the sender's current account).",
-    "No number of delivery attempts stated (SMS/Viber notice after a failed attempt, without a count).",
+}, gaps=[
+    G(B, "cod_payout_deadline", "No deadline for paying the collected COD amount (the terms only say Bexexpress pays it to the sender's current account).",
+      "pošiljalac i koji Bexexpress", "pošiljaocu na tekući račun."),
+    G(B, "delivery_attempts", "No number of delivery attempts stated (SMS/Viber notice after a failed attempt, without a count).",
+      "U slučaju neuspele dostave registrovane poštanske pošiljke", "Viber poruku primaocu"),
 ]))
 
 def sha(p):
@@ -321,9 +442,10 @@ out = {
 }
 for c in carriers:
     rules = {t: c["rules"].get(t) for t in TOPICS}
-    missing = [t for t, r in rules.items() if r is None]
-    out["carriers"].append(dict(id=c["id"], name=c["name"], source_main=c["source_main"], rules=rules, gaps_en=c["gaps_en"]))
-    assert len(c["gaps_en"]) >= len(missing), (c["id"], missing, c["gaps_en"])
+    missing = sorted(t for t, r in rules.items() if r is None)
+    out["carriers"].append(dict(id=c["id"], name=c["name"], source_main=c["source_main"], rules=rules, gaps=c["gaps"]))
+    # Exactly one gap for each topic the terms do not cover, and none for a published rule.
+    assert sorted(g["topic"] for g in c["gaps"]) == missing, (c["id"], missing, [g["topic"] for g in c["gaps"]])
 
 for k, v in SOURCES.items():
     if v["doc_date_quote"]:

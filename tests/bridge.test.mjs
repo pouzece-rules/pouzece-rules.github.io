@@ -14,7 +14,6 @@ import { RULES_INPUT, COMPARE_INPUT } from "../js/action-specs.js";
 const MANIFEST = JSON.parse(await readFile(new URL("../agent-manifest.json", import.meta.url), "utf8"));
 const BRIDGE_MANIFEST = JSON.parse(await readFile(new URL("../bridge/agent-manifest.json", import.meta.url), "utf8"));
 const RULES = JSON.parse(await readFile(new URL("../data/rules.json", import.meta.url), "utf8"));
-const HEADLINES = JSON.parse(await readFile(new URL("../data/headlines.json", import.meta.url), "utf8"));
 
 /**
  * Load the module the bridge's manifest names and collect what it registers.
@@ -93,7 +92,7 @@ test("the bridge's reads give the same rules as the page's, without anything abo
 
 test("every text the bridge returns is public: from the published data, or the site's own labels and links", async () => {
   const shared = await bridgeDefinitions();
-  const allowed = new Set([...strings(RULES), ...strings(HEADLINES)]);
+  const allowed = new Set(strings(RULES));
   for (const text of [NOT_PUBLISHED, QUOTE_NOTE, SCOPE_NOTE, PAGE_URL, "No clear date", "overview", "rules", "comparison"]) {
     allowed.add(text);
   }

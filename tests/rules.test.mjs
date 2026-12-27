@@ -1,7 +1,7 @@
 // Checks the rules themselves: data/rules.js matches data/rules.json, every published rule
 // on the page and in every action result carries its exact quote and its document's link,
-// every topic a carrier does not publish comes back as a gap with its note, and no short
-// answer holds a number the document does not.
+// every topic a carrier does not publish comes back as a gap with its note and quote, and
+// no answer holds a number its quotes do not.
 // Run: node --test "tests/*.test.mjs"
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -11,10 +11,9 @@ import { CARRIERS, SOURCES, TOPICS } from "../data/rules.js";
 import {
   CARRIER_IDS, NOT_PUBLISHED, TOPIC_IDS, compareTopic, getCarrierRules, parseRuleHash, ruleCell, ruleLink,
 } from "../js/catalog.js";
-import { checkData, gapTopic, quoteNumbers, unbackedNumbers } from "../js/data-checks.js";
+import { checkData, quoteNumbers, ruleQuotes, unbackedNumbers } from "../js/data-checks.js";
 
 const RULES = JSON.parse(await readFile(new URL("../data/rules.json", import.meta.url), "utf8"));
-const HEADLINES = JSON.parse(await readFile(new URL("../data/headlines.json", import.meta.url), "utf8"));
 
 /** The topics no carrier or only some carriers publish, as data/rules.json has them. */
 const NOT_PUBLISHED_CELLS = [
@@ -39,14 +38,17 @@ function jsonCarrier(id) {
 }
 
 /**
- * Every quote a rule in rules.json has, the main one first.
+ * The carrier's gap on a topic in rules.json.
  *
- * :param rule: A rule from rules.json.
- * :return: The quotes.
+ * :param carrierId: A carrier id.
+ * :param topic: A topic id.
+ * :return: The gap, or undefined.
  */
-function quotesOf(rule) {
-  return [rule.quote, ...(rule.extra_quotes || []).map((extra) => extra.quote)];
+function jsonGap(carrierId, topic) {
+  return jsonCarrier(carrierId).gaps.find((gap) => gap.topic === topic);
 }
+
+const quotesOf = ruleQuotes;
 
 /**
  * Check one cell against rules.json: a published rule has its exact quotes, article and
@@ -60,9 +62,10 @@ function assertCellMatchesData(cell) {
   if (rule === null) {
     assert.equal(cell.published, false, `${cell.carrierId}/${cell.topic}`);
     assert.equal(cell.short, NOT_PUBLISHED);
-    assert.ok(carrier.gaps_en.includes(cell.notPublished), `${cell.carrierId}/${cell.topic} has no gap note from gaps_en.`);
-    assert.equal(gapTopic(cell.notPublished), cell.topic);
-    assert.equal(cell.quote, undefined);
+    const gap = jsonGap(cell.carrierId, cell.topic);
+    assert.ok(gap, `${cell.carrierId}/${cell.topic} has no gap in rules.json.`);
+    assert.equal(cell.notPublished, gap.text_en);
+    assert.equal(cell.quote, gap.quote);
     assert.equal(cell.source.url, RULES.sources[carrier.source_main].url);
     return;
   }
@@ -72,19 +75,22 @@ function assertCellMatchesData(cell) {
   assert.deepEqual(cell.extraQuotes.map((extra) => extra.quote), quotesOf(rule).slice(1));
   assert.equal(cell.article, rule.article);
   assert.equal(cell.answer, rule.answer_en);
-  assert.equal(cell.short, HEADLINES[cell.carrierId][cell.topic]);
+  assert.equal(cell.short, rule.short_en);
   assert.equal(cell.source.url, RULES.sources[rule.source].url);
   assert.ok(cell.source.url.startsWith("https://"));
   assert.equal(cell.source.title, RULES.sources[rule.source].title);
 }
 
-test("data/rules.json and data/headlines.json agree, and data/rules.js is built from them", () => {
-  assert.deepEqual(checkData(RULES, HEADLINES), []);
+test("data/rules.json passes its checks, and data/rules.js is built from it", () => {
+  assert.deepEqual(checkData(RULES), []);
   assert.equal(CARRIERS.length, RULES.carriers.length);
   assert.deepEqual(TOPICS.map((topic) => topic.id), Object.keys(RULES.topics));
   for (const carrier of CARRIERS) {
     const json = jsonCarrier(carrier.id);
     assert.equal(carrier.name, json.name);
+    for (const gap of json.gaps) {
+      assert.deepEqual(carrier.gaps[gap.topic], gap);
+    }
     for (const topic of TOPIC_IDS) {
       const built = carrier.rules[topic];
       const source = json.rules[topic];
@@ -92,9 +98,7 @@ test("data/rules.json and data/headlines.json agree, and data/rules.js is built 
         assert.equal(built, null);
         continue;
       }
-      const { headline, ...rest } = built;
-      assert.deepEqual(rest, source, `data/rules.js is stale for ${carrier.id}/${topic}: run node scripts/build-data.mjs.`);
-      assert.equal(headline, HEADLINES[carrier.id][topic]);
+      assert.deepEqual(built, source, `data/rules.js is stale for ${carrier.id}/${topic}: run node scripts/build-data.mjs.`);
     }
   }
   for (const [id, source] of Object.entries(RULES.sources)) {
@@ -185,24 +189,34 @@ test("a carrier or topic the site does not have is refused with the lists it has
   assert.equal(compareTopic({ topic: "price" }).ok, false);
 });
 
-test("a short answer cannot hold a number its rule's quotes and value do not", () => {
-  // Every number in the real short answers has a source (checked in checkData above).
-  const rule = jsonCarrier("bex").rules.max_dimensions_weight;
+test("no answer can hold a number its rule's quotes and value do not", () => {
+  // Every number in the real answers has a source (checked in checkData above).
+  const bex = jsonCarrier("bex").rules.max_dimensions_weight;
   // The OCR text writes 80 as "8Ocm" and 31.5 as "31,5".
-  assert.ok(quoteNumbers(rule.quote).has(80));
-  assert.ok(quoteNumbers(rule.quote).has(31.5));
-  assert.deepEqual(unbackedNumbers("31.5 kg, largest side 80 cm", rule), []);
+  assert.ok(quoteNumbers(bex.quote).has(80));
+  assert.ok(quoteNumbers(bex.quote).has(31.5));
+  assert.deepEqual(unbackedNumbers("31.5 kg, largest side 80 cm", ruleQuotes(bex), bex.value), []);
   // A made-up number is caught.
-  assert.deepEqual(unbackedNumbers("31.5 kg, largest side 90 cm", rule), [90]);
-  assert.deepEqual(unbackedNumbers("10 times the postage", jsonCarrier("aks").rules.liability_no_declared_value), [10]);
-  assert.deepEqual(unbackedNumbers("Declared value (up to 100,000 RSD) plus postage", jsonCarrier("aks").rules.liability_declared_value), []);
-  // checkData refuses a headline for a topic the carrier does not publish, and a missing one.
-  const broken = structuredClone(HEADLINES);
-  broken.bex.cod_payout_deadline = "Paid within 7 days";
-  delete broken.aks.storage_period;
-  const problems = checkData(RULES, broken);
-  assert.ok(problems.some((problem) => problem.startsWith("bex: headline given for cod_payout_deadline")));
-  assert.ok(problems.some((problem) => problem.startsWith("aks: storage_period has no headline")));
+  assert.deepEqual(unbackedNumbers("31.5 kg, largest side 90 cm", ruleQuotes(bex), bex.value), [90]);
+  // 1.65 m is printed "1,65 т", and 100,000 dinars "100.000".
+  const aks = jsonCarrier("aks").rules;
+  assert.deepEqual(unbackedNumbers("up to 750 kg and 1.65 m high", ruleQuotes(aks.max_dimensions_weight)), []);
+  assert.deepEqual(unbackedNumbers("up to 750 kg and 1.75 m high", ruleQuotes(aks.max_dimensions_weight)), [1.75]);
+  assert.deepEqual(unbackedNumbers("Declared value (up to 100,000 RSD) plus postage", ruleQuotes(aks.liability_declared_value)), []);
+  assert.deepEqual(unbackedNumbers("10 times the postage", ruleQuotes(aks.liability_no_declared_value)), [10]);
+  // checkData refuses a number no quote holds, a missing short answer, a gap on a
+  // published rule and a topic with no gap.
+  const broken = structuredClone(RULES);
+  broken.carriers.find((carrier) => carrier.id === "post_express").rules.max_dimensions_weight.answer_en += " Max 35 kg on request.";
+  delete broken.carriers.find((carrier) => carrier.id === "aks").rules.storage_period.short_en;
+  const bexCarrier = broken.carriers.find((carrier) => carrier.id === "bex");
+  bexCarrier.gaps = bexCarrier.gaps.filter((gap) => gap.topic !== "delivery_attempts");
+  bexCarrier.gaps.push({ topic: "storage_period", text_en: "No storage period." });
+  const problems = checkData(broken);
+  assert.ok(problems.includes("post_express: max_dimensions_weight answer_en has numbers no quote holds: 35"), problems.join("\n"));
+  assert.ok(problems.includes("aks: storage_period has no quote, answer_en or short_en"));
+  assert.ok(problems.includes("bex: gap for storage_period, which has a published rule"));
+  assert.ok(problems.includes("bex: delivery_attempts is not published but has no gap"));
 });
 
 test("each rule link opens that rule, and nothing else is read as one", () => {
@@ -232,7 +246,9 @@ test("every rule on the page shows its short answer, its exact quotes and its do
       const rule = jsonCarrier(carrierId).rules[topic];
       if (rule === null) {
         assert.ok(shown.texts.includes(cell.notPublished));
-        assert.ok(!shown.tags.includes("blockquote"));
+        // A gap shows what the terms say instead, when its note quotes it, and nothing else.
+        const gap = jsonGap(carrierId, topic);
+        assert.deepEqual(shown.elements.filter((element) => element.tag === "blockquote").map((element) => element.textContent), gap.quote ? [gap.quote] : []);
       } else {
         for (const quote of quotesOf(rule)) {
           assert.ok(shown.texts.includes(quote), `${carrierId}/${topic} does not show the quote: ${quote}`);
@@ -268,6 +284,9 @@ test("the one-topic view shows every carrier's rule with its quotes and document
         assert.equal(details.open, false);
       } else {
         assert.ok(card.texts.includes(cell.notPublished));
+        if (cell.quote) {
+          assert.ok(card.texts.includes(cell.quote));
+        }
       }
     });
   }

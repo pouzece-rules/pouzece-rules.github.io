@@ -254,7 +254,7 @@ export class RulesPage {
       main.append(...parts.main);
       const wording = el("div", "detail-wording");
       if (parts.wording.length) {
-        wording.append(el("p", "rule-label", "Exact wording"), ...parts.wording);
+        wording.append(el("p", "rule-label", parts.label), ...parts.wording);
       }
       box.replaceChildren(head, main, wording);
     }
@@ -269,32 +269,44 @@ export class RulesPage {
    * the short answer and the summary, then the exact wording and the document.
    *
    * :param cell: A cell from catalog.ruleCell.
-   * :return: {main, wording}, each a list of nodes; wording is empty for a topic the
-   *   terms do not cover.
+   * :return: {main, wording, label}: two lists of nodes and the heading of the wording.
+   *   For a topic the terms do not cover, the wording is what they say instead, if
+   *   anything, and is empty otherwise.
    */
   ruleParts(cell) {
     const main = [el("p", cell.published ? "rule-short" : "rule-short rule-short--gap", cell.short)];
     if (!cell.published) {
       main.push(el("p", "rule-answer", cell.notPublished));
-      const checked = el("p", "rule-checked");
-      checked.append(el("span", "", "Checked in "), link(cell.source.url, cell.source.title, "doc-link"));
-      main.push(checked);
-      return { main, wording: [] };
+      if (!cell.quote) {
+        const checked = el("p", "rule-checked");
+        checked.append(el("span", "", "Checked in "), link(cell.source.url, cell.source.title, "doc-link"));
+        main.push(checked);
+        return { main, wording: [], label: "" };
+      }
+      return { main, wording: [this.quoteFigure(cell.quote, null), this.sourceMeta(cell.source)], label: "What the terms say instead" };
     }
     main.push(el("p", "rule-answer", cell.answer));
-    if (cell.notPublished) {
-      main.push(el("p", "rule-note", `Not published: ${cell.notPublished}`));
-    }
-    const wording = [];
-    for (const quote of [{ quote: cell.quote, article: cell.article }, ...cell.extraQuotes]) {
-      const figure = el("figure", "quote");
-      const block = el("blockquote", "", quote.quote);
-      block.setAttribute("lang", "sr");
-      figure.append(block, el("figcaption", "", quote.article));
-      wording.push(figure);
-    }
+    const wording = [{ quote: cell.quote, article: cell.article }, ...cell.extraQuotes].map((item) => this.quoteFigure(item.quote, item.article));
     wording.push(this.sourceMeta(cell.source));
-    return { main, wording };
+    return { main, wording, label: "Exact wording" };
+  }
+
+  /**
+   * One quote, marked as Serbian, with its article when it has one.
+   *
+   * :param quote: The quote.
+   * :param article: The article, or null.
+   * :return: The figure.
+   */
+  quoteFigure(quote, article) {
+    const figure = el("figure", "quote");
+    const block = el("blockquote", "", quote);
+    block.setAttribute("lang", "sr");
+    figure.append(block);
+    if (article) {
+      figure.append(el("figcaption", "", article));
+    }
+    return figure;
   }
 
   /**
@@ -312,7 +324,7 @@ export class RulesPage {
     }
     const details = el("details", "rule-more");
     details.open = open;
-    details.append(el("summary", "", "Exact wording"), ...parts.wording);
+    details.append(el("summary", "", parts.label), ...parts.wording);
     return [...parts.main, details];
   }
 
