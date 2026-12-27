@@ -499,8 +499,9 @@ test("the desk's carrier-terms card draws every quote here exactly as written", 
   const own = globalThis.document;
   globalThis.document = StubDocument.fromHtml(await readFile(new URL("index.html", DESK_DIR), "utf8"));
   try {
-    // The visitor allows the contact; the desk's own tests check the card asks first.
-    const terms = new CarrierTerms({ fetch: async () => ({ ok: true, status: 200, json: async () => RULES }), ask: async () => "allow" });
+    // The visitor chose "Always allow" for this host on the runtime's card for carrier_rules, so
+    // the card may read; the desk's own tests check that it reads nothing without that answer.
+    const terms = new CarrierTerms({ fetch: async () => ({ ok: true, status: 200, json: async () => RULES }), remembered: (host) => host === "pouzece-rules.github.io" });
     let drawn = 0;
     for (const carrier of RULES.carriers) {
       for (const topic of Object.keys(RULES.topics)) {
