@@ -1,0 +1,83 @@
+{
+  "brand": "Pouzece Rules Assistant",
+  "networks": [
+    {
+      "name": "carrier_rules",
+      "front_man": "carrier_rules_assistant",
+      "hocon": "./carrier_rules.network.json",
+      "description": "What Serbian carriers' published general terms say about cash-on-delivery parcels, with the exact wording and a document link for every rule, and where they publish nothing.",
+      "tags": [
+        "agentified-website",
+        "logistics",
+        "cash-on-delivery",
+        "serbia",
+        "terms-and-conditions"
+      ],
+      "sample_queries": [
+        "How long does each carrier keep a parcel the buyer did not collect?",
+        "If the buyer refuses a cash-on-delivery parcel sent with BEX Express, who pays for the return?",
+        "How soon does D Express pay me the cash it collected on delivery?",
+        "Can the buyer open the parcel to check it before paying the courier?",
+        "Show me City Express's complaint deadline on the page.",
+        "Track my AKS parcel and tell me when it will arrive."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "carrier_rules",
+    "front_man": "carrier_rules_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "carrier_rules",
+        "front_man": "carrier_rules_assistant",
+        "aliases": [
+          "carrier_rules",
+          "carrier_rules_assistant"
+        ],
+        "url": "carrier_rules"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_carrier_rules",
+      "compare_topic",
+      "show_rule_on_page"
+    ]
+  }
+}
