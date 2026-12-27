@@ -1,0 +1,55 @@
+{
+  "_about": "Short English answers for the matrix cells, one per published rule in rules.json, written only from that rule's quotes. js/data-checks.js refuses any number here that the rule's value or quotes do not hold.",
+  "post_express": {
+    "delivery_attempts": "Repeat delivery on the recipient's request",
+    "storage_period": "5 working days, 2 in a parcel locker",
+    "refused_return": "Back to the sender by the next working day",
+    "recipient_inspection": "No, handed over closed",
+    "liability_no_declared_value": "Ten times the postage charged",
+    "liability_declared_value": "Declared value plus postage",
+    "complaint_deadline": "60 days from the day after posting",
+    "prohibited_contents": "Dangerous and harmful substances, and more",
+    "max_dimensions_weight": "20 kg, 60 x 50 x 50 cm"
+  },
+  "d_express": {
+    "storage_period": "3 working days",
+    "refused_return": "Back to the sender the next working day, as a rule",
+    "recipient_inspection": "No, handed over closed",
+    "liability_no_declared_value": "Ten times the postage charged",
+    "liability_declared_value": "Declared value plus postage",
+    "complaint_deadline": "60 days from the day after posting",
+    "prohibited_contents": "Anything restricted by Serbian law, and more",
+    "max_dimensions_weight": "25 kg per package, 20 kg in a parcel locker"
+  },
+  "city_express": {
+    "delivery_attempts": "Listed cases go back after the first attempt",
+    "storage_period": "2 days",
+    "refused_return": "Back to the sender, postage may be charged",
+    "recipient_inspection": "Opened after receipt, with staff present",
+    "liability_no_declared_value": "Ten times the postage charged",
+    "liability_declared_value": "Declared value plus postage",
+    "complaint_deadline": "60 days from the day after posting",
+    "prohibited_contents": "Dangerous and harmful substances, and more",
+    "max_dimensions_weight": "31.5 kg, 60 x 60 x 60 cm"
+  },
+  "aks": {
+    "storage_period": "5 working days",
+    "refused_return": "Back to the sender immediately",
+    "recipient_inspection": "No, delivered closed",
+    "liability_no_declared_value": "Ten times the postage charged",
+    "liability_declared_value": "Declared value (up to 100,000 RSD) plus postage",
+    "complaint_deadline": "60 days for domestic complaints",
+    "prohibited_contents": "Dangerous and harmful substances, and more",
+    "max_dimensions_weight": "31.5 kg per standard parcel"
+  },
+  "bex": {
+    "storage_period": "3 working days",
+    "refused_return": "Returned the next working day",
+    "recipient_inspection": "No, handed over closed",
+    "liability_no_declared_value": "Ten times the postage charged",
+    "liability_declared_value": "Declared value plus postage",
+    "complaint_deadline": "60 days from the day after posting",
+    "prohibited_contents": "Banned contents listed in section 11",
+    "max_dimensions_weight": "31.5 kg, largest side 80 cm"
+  }
+}
