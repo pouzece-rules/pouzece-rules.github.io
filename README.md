@@ -173,6 +173,7 @@ other terms.
 | Path | What it is |
 | --- | --- |
 | `index.html`, `styles.css`, `favicon.svg` | The page |
+| `og.png`, `robots.txt`, `sitemap.xml` | The share image and the files for search engines; the JSON-LD `dateModified` in `index.html` and the sitemap `lastmod` equal `snapshot_retrieved` in `data/rules.json` (`tests/search-meta.test.mjs` checks it) |
 | `js/catalog.js` | The rules as plain JSON for the page, the actions and the bridge (no DOM) |
 | `js/rules-page.js` | The page object: rendering and the operations the actions wrap |
 | `js/app.js` | The page's own controls: cells, close buttons, topic picker, rule links |
